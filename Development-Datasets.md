@@ -43,3 +43,5 @@ y 189318
 ```
 Plotting the CCDs for all 30 of these visits on the DC2 region and overlaying tract 3828, we have
 ![](https://github.com/LSSTDESC/gen3_workflow/blob/issue%231_dev_dataset/data/gen3_dev_dataset.png)
+
+Here's [the PR with the code](https://github.com/LSSTDESC/gen3_workflow/pull/2) used here.
