@@ -12,7 +12,20 @@ git lfs install
 
 Then edited `$HOME/.gitconfig` and `$HOME/.git-credentials` as explained in the [LSST developer documentation.](https://developer.lsst.io/git/git-lfs.html)
 
-## Obtaining HSC test data and setting up Gen3 and Gen2 CI testing suites
+## Obtaining HSC test data  
+
+HSC test data is 8 GB.
+
+Installation Directory: `/global/cscratch1/sd/descdm/hsc`
+
+```
+collabsu descdm
+module load git-lfs/2.8.0
+cd $CSCRATCH/hsc
+git clone https://github.com/lsst/testdata_ci_hsc
+```
+
+## Set up Gen3 and Gen2 CI testing suites
 
 Installation Directory: `/global/cscratch1/sd/descdm/hsc`
 
@@ -22,11 +35,8 @@ Gen3: DMstack `w_2020_05`
 
 ```
 collabsu descdm
-module load git-lfs/2.8.0
-cd $CSCRATCH/hsc
-source $CSCRATCH/hsc/setup_cvmfs_w_2020_05.sh (or setup_cvmfs_v19.sh)
-git clone https://github.com/lsst/testdata_ci_hsc
-cd testdata_ci_hsc
+source /global/cscratch1/sd/descdm/hsc/setup_cvmfs_w_2020_05.sh (or setup_cvmfs_v19.sh)
+cd /global/cscratch1/sd/descdm/hsc/testdata_ci_hsc
 setup -k -r .
 cd ..
 git clone https://github.com/lsst/ci_hsc_gen3 (or ci_hsc_gen2)
@@ -36,6 +46,6 @@ scons (or check pipetask --help for alternative ways to run examples)
 ```
 Output will appear in the `ci_hsc_gen3/DATA` subdirectory.
 
-When ready to reset the CI directory and start over, run: `scons --clean`
+When ready to reset the CI directory and start over, run: `scons --clean`, will empty the ci_hsc_gen*/DATA directory.
 
 For initial testing, each of us will likely want our own copies of `ci_hsc_gen3` and `ci_hsc_gen2` to play around with, but we could share the `testdata_ci_hsc` area.
