@@ -29,6 +29,12 @@ git clone https://github.com/lsst/testdata_ci_hsc
 
 Installation Directory: `/global/cscratch1/sd/descdm/hsc`
 
+Running time for full CI Gen3 tests: 
+
+~1hr 50 min on Cori Haswell
+ 
+Over 4 hrs on Cori KNL
+
 DMstack installations are available on CVMFS.  
 Gen2: DMstack `v19`
 Gen3: DMstack `w_2020_05`
