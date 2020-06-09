@@ -44,10 +44,40 @@ lrwxrwxrwx  1 boutigny lsst        45 May 12 18:23 CALIB -> /sps/lssttest/datase
 -rw-r--r--  1 boutigny lsst        32 May 12 18:30 _mapper
 lrwxrwxrwx  1 boutigny lsst        31 May 12 18:23 calibrations -> CALIB/bfkernels-v1/calibrations
 lrwxrwxrwx  1 boutigny lsst        58 May 15 12:39 raw -> /sps/lssttest/dataproducts/desc/DC2/Run2.2i/v19.0.0-v1/raw
-drwxr-sr-x 24 boutigny lsst     32768 May 13 13:15 raw-small
 drwxr-sr-x  2 boutigny lsst       512 May 12 18:24 ref_cats
 -rw-r-----  1 boutigny lsst 714809344 May 12 18:28 registry.sqlite3
 lrwxrwxrwx  1 boutigny lsst        60 May 19 17:07 rerun -> /sps/lssttest/dataproducts/desc/DC2/Run2.2i/v19.0.0-v1/rerun
 ```
+
+It is not possible to use the original production Run2.2i repository because the `registry.sqlite3` has to be converted to a more recent format (see: https://community.lsst.org/t/change-to-visit-definition-for-lsstcam-and-latiss/4014) and we don't want to interfere with the on-going production.
+```
+begin;
+alter table raw add column controller text;
+alter table raw add column obsid text;
+alter table raw add column expGroup text;
+alter table raw add column expId int;
+update raw set controller = 'S', obsid = visit, expGroup = cast(visit as text), expId = visit;
+create unique index u_raw on raw (expId, detector, visit);
+commit;
+```
+
+## Creation of the gen3 butler
+
+We work in `/sps/lsst/data/boutigny/DC2` and the `gen3` root directory is `Run2.2i-gen3`
+To create the butler we need a `yaml` file with the description of the butler:
+```
+cca010[0] cat butler.yaml
+datastore:
+  cls: lsst.daf.butler.datastores.posixDatastore.PosixDatastore
+  records:
+    table: posix_datastore_records
+  root: <butlerRoot>
+registry:
+  db: postgresql://ccdbtcl02.in2p3.fr:6546/
+```
+For these tests we are using a `PosixDatastore` and a `PostgreSQL` database centrally managed by CC-IN2P3. The credentials to access the database should reside in `$HOME/.lsst/db-auth.yaml`
+
+
+
 
 
