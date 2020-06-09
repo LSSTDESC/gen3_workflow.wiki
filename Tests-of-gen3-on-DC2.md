@@ -1,1 +1,53 @@
-This page describes the set of tests that are being run on DC2 data.
+This page describes the set of tests that are being run on DC2 data. 
+
+## Test setup
+
+Tests are run at CC-IN2P3. The initial goal was to convert the full Run2.2i from `gen2` to `gen3` but it turned out that this approach is not practical due to the prohibitive conversion time. We then decided to concentrate on a subset of `Run2.2i` containing 10 visits per filter, all corresponding to tract 3078, patch (4,5). 
+```
+VISITS = {
+    3078: {
+    	"u": [
+    		 179239, 180007, 200934, 217677, 2348, 235896, 235897, 235898, 
+    		 277064, 277065
+    	],
+        "g": [
+            159469, 185733, 193777, 193810, 193811, 193819, 221618, 400421, 
+            400422, 400457
+        ],
+        "r": [
+            185772, 185820, 193190, 193236, 193802, 193837, 202586, 212242,
+            212243, 212703
+        ],
+        "i": [
+            184839, 184884, 192357, 204713, 211131, 211133, 211134, 214436,
+            214471, 227985
+        ],
+        "z": [
+            13289, 209058, 209066, 209091, 237907, 240855, 303558, 32683,
+            426663, 443964
+        ],
+        "y": [
+            166960, 167880, 169761, 169766, 169768, 169814, 189283, 190289,
+            190612, 190624
+        ],
+    },
+}
+```
+ 
+A dedicated `gen2` repository has been created with links to the original `Run2.2i` production repository and a copy of `registry.sqlite3`.
+```
+cca010[0] pwd
+/sps/lsst/data/boutigny/DC2/Run2.2i
+cca010[0] ls -l
+total 698432
+lrwxrwxrwx  1 boutigny lsst        45 May 12 18:23 CALIB -> /sps/lssttest/datasets/desc/DC2/Run2.2i/CALIB
+-rw-r--r--  1 boutigny lsst        32 May 12 18:30 _mapper
+lrwxrwxrwx  1 boutigny lsst        31 May 12 18:23 calibrations -> CALIB/bfkernels-v1/calibrations
+lrwxrwxrwx  1 boutigny lsst        58 May 15 12:39 raw -> /sps/lssttest/dataproducts/desc/DC2/Run2.2i/v19.0.0-v1/raw
+drwxr-sr-x 24 boutigny lsst     32768 May 13 13:15 raw-small
+drwxr-sr-x  2 boutigny lsst       512 May 12 18:24 ref_cats
+-rw-r-----  1 boutigny lsst 714809344 May 12 18:28 registry.sqlite3
+lrwxrwxrwx  1 boutigny lsst        60 May 19 17:07 rerun -> /sps/lssttest/dataproducts/desc/DC2/Run2.2i/v19.0.0-v1/rerun
+```
+
+
