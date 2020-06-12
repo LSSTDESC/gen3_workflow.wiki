@@ -106,7 +106,7 @@ CREATE SCHEMA lsst;
 GRANT ALL ON SCHEMA lsst TO postgres;
 GRANT ALL ON SCHEMA lsst TO lsst;
 ```
-## fix obs_cfht/imsim to be backward compatible 
+## Fix obs_cfht/imsim to be backward compatible 
 A recent `obs_cfht` package is mandatory (one compatible with the weekly version in use) for these tests but there is an incompatibility with the raw image file naming convention defined in `obs_lsst/policy/imsimMapper.yaml`.
 
 Assuming that we are working with `w_2020_23` we need to get and build the `obs_lsst` package:
