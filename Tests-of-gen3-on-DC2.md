@@ -77,7 +77,34 @@ registry:
 ```
 For these tests we are using a `PosixDatastore` and a `PostgreSQL` database centrally managed by CC-IN2P3. The credentials to access the database should reside in `$HOME/.lsst/db-auth.yaml`
 
+The command to create the butler is: 
 
+```butler create -C butler.yaml Run2.2i-gen3```
 
+`Run2.2i-gen3` will be needed to specify the root location of the butler.
+
+We then need to register the `obs_lsst imsim` instrument with:
+
+```butler register-instrument -i lsst.obs.lsst.LsstImSim  Run2.2i-gen3``` 
+
+Up to at least `w_2020_22` this will fail for any non sqlite3 based butler (postgres or Oracle) due to a bad column specification in the `instrument` table. In order to fix this, we need to pass the following SQL commands to the database:
+
+```
+ALTER TABLE instrument ALTER COLUMN visit_max TYPE BIGINT;
+ALTER TABLE instrument ALTER COLUMN exposure_max TYPE BIGINT;
+```
+and repeat `butler register-instrument -i lsst.obs.lsst.LsstImSim  Run2.2i-gen3` a second time.
+
+## Reseting the registry database
+
+In order to restart from a fresh registry one has to drop and re-create the database using the following SQL commands (assuming that the databse name is `lsst`):
+
+```
+Not enough apparently, had to:
+DROP SCHEMA lsst CASCADE;
+CREATE SCHEMA lsst;
+GRANT ALL ON SCHEMA lsst TO postgres;
+GRANT ALL ON SCHEMA lsst TO lsst;
+```
 
 
