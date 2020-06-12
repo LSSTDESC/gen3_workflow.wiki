@@ -1,4 +1,4 @@
-This page describes the set of tests that are being run on DC2 data. 
+This page describes the set of tests that are being run on DC2 data to understand how to work with the `gen3` butler.
 
 ## Test setup
 
@@ -106,5 +106,31 @@ CREATE SCHEMA lsst;
 GRANT ALL ON SCHEMA lsst TO postgres;
 GRANT ALL ON SCHEMA lsst TO lsst;
 ```
+## fix obs_cfht/imsim to be backward compatible 
+A recent `obs_cfht` package is mandatory (one compatible with the weekly version in use) for these tests but there is an incompatibility with the raw image file naming convention defined in `obs_lsst/policy/imsimMapper.yaml`.
 
+Assuming that we are working with `w_2020_23` we need to get and build the `obs_lsst` package:
 
+```
+git clone https://github.com/lsst/obs_lsst.git -b w.2020.23
+cd obs_lsst
+setup -k -r .
+scons
+eups declare -r . -t boutigny
+```
+
+Once the package is built we need to edit `policy/imsim/imsimMapper.yaml` by replacing 
+
+```
+template: raw/%(run)s/%(raftName)s/%(expId)08d-%(raftName)s-%(detectorName)s-det%(detector)03d.fits[0]
+template: raw/%(run)s/%(raftName)s/%(expId)08d-%(raftName)s-%(detectorName)s-det%(detector)03d.fits[%(channel)d]
+```
+
+by
+
+```
+template: raw/%(run)s/%(raftName)s/%(expId)08d-%(raftName)s-%(detectorName)s-det%(detector)03d-000.fits[0]
+template: raw/%(run)s/%(raftName)s/%(expId)08d-%(raftName)s-%(detectorName)s-det%(detector)03d-000.fits[%(channel)d]
+```
+
+This change is only necessary when converting a `gen2` butler to a `gen3` one (mappers are specific to `gen2`)
