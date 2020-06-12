@@ -134,3 +134,43 @@ template: raw/%(run)s/%(raftName)s/%(expId)08d-%(raftName)s-%(detectorName)s-det
 ```
 
 This change is only necessary when converting a `gen2` butler to a `gen3` one (mappers are specific to `gen2`)
+
+## Converting the gen2 butler
+
+To convert the `Run2.2.i` subset to `gen3` we have used a piece of code derived from `https://github.com/lsst-dm/gen3-hsc-rc2/blob/master/bootstrap.py` (@jim Bosch).
+The code adapted to `Run2.2i` is available at: `https://github.com/LSSTDESC/gen3_workflow/blob/u/boutigny/gen3_tests/python/desc/gen3_tests/bootstrap.py`
+
+This is converting the raw and the calib datasets to `gen3`. Note that at the moment this is the only way to ingest calibrations in `gen3`.
+
+## Ingesting skymaps
+
+```
+makeGen3Skymap.py Run2.2i-gen3 skymaps/imsim -C makeSkyMap.py
+```
+
+where `makeSkyMap.py`is:
+
+config.name = "imsim_skymap"
+config.skyMap.name = "rings"
+config.skyMap["rings"].numRings = 120
+config.skyMap["rings"].projection = "TAN"
+config.skyMap["rings"].tractOverlap = 1.0/60 # Overlap between tracts (degrees)
+config.skyMap["rings"].pixelScale = 0.2
+
+## Ingesting ref_cats
+
+ref_cats have been ingested using this piece of code: `https://github.com/LSSTDESC/gen3_workflow/blob/u/boutigny/gen3_tests/python/desc/gen3_tests/ingestRef.py`
+
+## Ingesting raw directly without converting
+
+raw can also be ingested directly using:
+
+```
+butler ingest-raws Run2.2i-gen3 -d /sps/lsst/datasets/desc/DC2/Run2.2i/sim/y1-wfd/00 - done --output-run "raw/imsim"
+```
+
+After ingestion the visit(s) should be defined (to be completed...)
+
+```
+butler define-visits
+```
