@@ -77,6 +77,12 @@ registry:
 ```
 For these tests we are using a `PosixDatastore` and a `PostgreSQL` database centrally managed by CC-IN2P3. The credentials to access the database should reside in `$HOME/.lsst/db-auth.yaml`
 
+We can considerably accelerate the ingestion time by switching off the checksum control. This is done by adding:
+```
+checksum: false
+```
+in the `datastore` section of the yaml butler configuration file
+
 The command to create the butler is: 
 
 ```butler create --seed-config butler.yaml Run2.2i-gen3```
@@ -99,7 +105,7 @@ This is fixed from `w_2020_24`.
 
 ## Reseting the registry database
 
-In order to restart from a fresh registry one has to drop and re-create the database using the following SQL commands (assuming that the databse name is `lsst`):
+In order to restart from a fresh registry one has to drop and re-create the database using the following SQL commands (assuming that the database name is `lsst`):
 
 ```
 Not enough apparently, had to:
