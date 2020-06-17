@@ -79,7 +79,7 @@ For these tests we are using a `PosixDatastore` and a `PostgreSQL` database cent
 
 The command to create the butler is: 
 
-```butler create -C butler.yaml Run2.2i-gen3```
+```butler create --seed-config butler.yaml Run2.2i-gen3```
 
 `Run2.2i-gen3` will be needed to specify the root location of the butler.
 
@@ -94,6 +94,8 @@ ALTER TABLE instrument ALTER COLUMN visit_max TYPE BIGINT;
 ALTER TABLE instrument ALTER COLUMN exposure_max TYPE BIGINT;
 ```
 and repeat `butler register-instrument -i lsst.obs.lsst.LsstImSim  Run2.2i-gen3` a second time.
+
+This is fixed from `w_2020_24`.
 
 ## Reseting the registry database
 
