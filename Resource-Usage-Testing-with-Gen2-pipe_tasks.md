@@ -1,3 +1,5 @@
+## 2020-06-17 DR2 results for tract 3828
+
 In this entry, I'm reporting on the coadd/multiband processing of the DC2 Run2.2i Y01 data for tract 3828.
 
 I've run the individual pipe tasks underlying the `coaddDriver.py` and `multibandDriver.py` scripts at NERSC on Cori-Haswell in the interactive queue and gathered memory usage and run-time statistics.  The numbers shown below are per patch for all pipe tasks except `makeCoaddTempExp` and `assembleCoadd`.  For `makeCoaddTempExp`, the task can be trivially parallelized over `filter-tract-patch-visit` combinations, so the numbers below reflect that level of parallelization.  For `assembleCoadd`, the run-times are proportional to the number of visits being combined, so those numbers are divided by the number of visits.
