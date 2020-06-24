@@ -103,6 +103,7 @@ forcedPhotCoadd         y     1.2     1.1      76.5    54.9      73.3    54.4   
 ```
 ### CPU time scaling with # of visits
 The `detectCoaddSources`, `deblendCoaddSources`, `measureCoaddSources`, and `forcePhotCoadd` pipe tasks will have runtimes that will roughly scale with the number of detections, and so those runtimes should also depend on the depth or number of visits in the coadd.   Here are plots of CPU time vs number of visits for the 294 patch-band combinations (= 6 bands x 49 patches) for this tract:
+
 ![](https://raw.githubusercontent.com/LSSTDESC/gen3_workflow/460fc1ffd1f05ba48ed4ad75199a41fc7d4560c8/data/figures/gen2_pipe_task_performance/3828_detectCoaddSources_vs_num_visits.png)
 ![](https://raw.githubusercontent.com/LSSTDESC/gen3_workflow/460fc1ffd1f05ba48ed4ad75199a41fc7d4560c8/data/figures/gen2_pipe_task_performance/3828_deblendCoaddSources_vs_num_visits.png)
 ![](https://raw.githubusercontent.com/LSSTDESC/gen3_workflow/460fc1ffd1f05ba48ed4ad75199a41fc7d4560c8/data/figures/gen2_pipe_task_performance/3828_measureCoaddSources_vs_num_visits.png)
@@ -110,3 +111,7 @@ The `detectCoaddSources`, `deblendCoaddSources`, `measureCoaddSources`, and `for
 
 Here are exposure time maps for this tract (created with [suprême](https://github.com/LSSTDESC/supreme)):
 ![](https://raw.githubusercontent.com/LSSTDESC/gen3_workflow/460fc1ffd1f05ba48ed4ad75199a41fc7d4560c8/data/figures/gen2_pipe_task_performance/3828_exptime_sum.png)
+
+For the record, here is a DAG showing the dependencies between different pipe tasks in the coadd/multiband processing:
+
+![](https://raw.githubusercontent.com/LSSTDESC/gen3_workflow/2ab4e6558992a2be9d0046065fb2fc1796d610da/data/figures/gen2_pipe_task_performance/dr2_dag.png)
