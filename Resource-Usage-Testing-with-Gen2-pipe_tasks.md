@@ -2,6 +2,7 @@
 I've run the `processDeblendedCoaddsMetacalMax.py` and `processDeblendedCoaddsNGMixMax.py` tasks in the `/opt/lsst/software/stack/meas_extensions_ngmix` package in the shifter image `lsstdesc/desc-drp-stack:v19-dc2-run2.2-v3` on the 13 complete patches for tract 4849.  These patches have numbers of objects in the merged object catalogs ranging from ~16k to ~42k objects.
 
 In the plots below, I've fit power-laws to the cpu time and maximum memory used as a function of number of objects for each of these two tasks:
+
 ![](https://raw.githubusercontent.com/LSSTDESC/gen3_workflow/b86e7bdd06ee5a6c0c7dab8b988a288dcd790ce8/data/figures/gen2_pipe_task_performance/4849_metacal_cpu_time_vs_num_objects.png)
 ![](https://raw.githubusercontent.com/LSSTDESC/gen3_workflow/b86e7bdd06ee5a6c0c7dab8b988a288dcd790ce8/data/figures/gen2_pipe_task_performance/4849_metacal_mem_max_vs_num_objects.png)
 
