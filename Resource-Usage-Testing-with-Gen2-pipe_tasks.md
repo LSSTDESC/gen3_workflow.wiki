@@ -1,7 +1,14 @@
+## 2020-06-26 metacal task performance for tract 4849
+I've run the `processDeblendedCoaddsMetacalMax.py` and `processDeblendedCoaddsNGMixMax.py` tasks in the `/opt/lsst/software/stack/meas_extensions_ngmix` package in the shifter image `lsstdesc/desc-drp-stack:v19-dc2-run2.2-v3` on the 13 complete patches for tract 4849.  These patches have numbers of objects in the merged object catalogs ranging from ~16k to ~42k objects.
+
+In the plots below, I've fit power-laws to the cpu time and maximum memory used as a function of number of objects for each of these two tasks:
+![](https://raw.githubusercontent.com/LSSTDESC/gen3_workflow/b86e7bdd06ee5a6c0c7dab8b988a288dcd790ce8/data/figures/gen2_pipe_task_performance/4849_metacal_cpu_time_vs_num_objects.png)
+![](https://raw.githubusercontent.com/LSSTDESC/gen3_workflow/b86e7bdd06ee5a6c0c7dab8b988a288dcd790ce8/data/figures/gen2_pipe_task_performance/4849_metacal_mem_max_vs_num_objects.png)
+
 ## 2020-06-22 DR2 results for tract 4849
 I've run the coadd/multiband pipe tasks through `measureCoaddDetections` for a subset of patches in tract 4849.  This tract overlaps the DDF and so has a range of exposure times across the tract.   Here's the `exptime_sum` map showing the integrated exposure time as a function of location for the patches that were processed:
 ![](https://raw.githubusercontent.com/LSSTDESC/gen3_workflow/1b825bdf18ffedd29c7370a3a8be051d320b77c1/data/figures/gen2_pipe_task_performance/4849_exptime_sum.png)
-These data are for patches `0,0 0,1 0,2 0,3 0,4 0,5 0,6 1,0 1,1 1,2 1,3 1,4 1,5, 3,1` (`1,6` was only partially processed for the u-band and was omitted from the results below.)
+These data are for patches `0,0 0,1 0,2 0,3 0,4 0,5 0,6 1,0 1,1 1,2 1,3 1,4 1,5 3,1` (`1,6` was only partially processed for the u-band and was omitted from the results below.)
 
 Here are tables of visits per patch and band:
 ```
