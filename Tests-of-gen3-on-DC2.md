@@ -158,12 +158,14 @@ makeGen3Skymap.py Run2.2i-gen3 skymaps/imsim -C makeSkyMap.py
 
 where `makeSkyMap.py`is:
 
+```
 config.name = "imsim_skymap"
 config.skyMap.name = "rings"
 config.skyMap["rings"].numRings = 120
 config.skyMap["rings"].projection = "TAN"
 config.skyMap["rings"].tractOverlap = 1.0/60 # Overlap between tracts (degrees)
 config.skyMap["rings"].pixelScale = 0.2
+```
 
 ## Ingesting ref_cats
 
