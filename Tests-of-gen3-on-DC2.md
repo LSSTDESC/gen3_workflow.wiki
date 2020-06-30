@@ -177,8 +177,23 @@ raw can also be ingested directly using:
 butler ingest-raws Run2.2i-gen3 -d /sps/lsst/datasets/desc/DC2/Run2.2i/sim/y1-wfd/00 - done --output-run "raw/imsim"
 ```
 
-After ingestion the visit(s) should be defined (to be completed...)
+After ingestion the visit(s) should be defined. This is in principle done with the `butler define-visits` command but at the moment (june 2020) this command is looping through all the existing exposures and throw an error if some of them have already been defined. 
+The script: `https://github.com/LSSTDESC/gen3_workflow/blob/u/boutigny/gen3_tests/python/desc/gen3_tests/defineVisit.py` allows to define one single visit.
 
+## processCcd
+
+The global processCcd task does not exist for gen3 pipetask. It is rather divided in individual tasks: `isr`, `charImage` and `calibrate`. In order to reproduce processCcd functionalities, one as to create a yaml file containing the following entries:
 ```
-butler define-visits
+cat pipelines/ProcessCcd.yaml
+description: ProcessCcd
+instrument: lsst.obs.lsst.LsstImSim
+tasks:
+  isr: lsst.ip.isr.IsrTask
+  charImage: lsst.pipe.tasks.characterizeImage.CharacterizeImageTask
+  calibrate: lsst.pipe.tasks.calibrate.CalibrateTask
 ```
+The command to run the equivalent of processCcd on one single CCD is:
+```
+pipetask run -d "visit = 479656 AND detector = 79" -j 1 -b Run2.2i-gen3_24/butler.yaml -i "calib/imsim,raw/imsim,refcats,skymaps/imsim" -o shared/imsim_output_7 --register-dataset-types -p pipelines/ProcessCcd.yaml --instrument lsst.obs.lsst.LsstImSim
+```
+There is currently no way to replace a previously created collection, so we need to specify a different output everytime we run the command on the same input dataset. `-o shared/imsim_output_7` is similar to the old `--rerun` in gen2.
