@@ -199,3 +199,48 @@ The command to run the equivalent of processCcd on one single CCD is:
 pipetask run -d "visit = 479656 AND detector = 79" -j 1 -b Run2.2i-gen3_24/butler.yaml -i "calib/imsim,raw/imsim,refcats,skymaps/imsim" -o shared/imsim_output_7 --register-dataset-types -p pipelines/ProcessCcd.yaml --instrument lsst.obs.lsst.LsstImSim
 ```
 There is currently no way to replace a previously created collection, so we need to specify a different output everytime we run the command on the same input dataset. `-o shared/imsim_output_7` is similar to the old `--rerun` in gen2.
+
+## S3 datastore
+It is possible to associate an S3 datastore to a gen3 butler. To do so we need first to create the S3 datastore with a bucket using [minio](https://min.io/) for instance. Assuming that `minio` is running on the S3 server:
+
+```
+./mc mb myminio/test-02
+```
+
+On the client side we first create a set of environment variables to declare the S3 server address and the credentials:
+```
+export S3_ENDPOINT_URL=http://ip_address:9000
+export AWS_ACCESS_KEY_ID=xxxxxxxx
+export AWS_SECRET_ACCESS_KEY=yyyyyyy
+```
+
+We can then initialize a gen3 butler with the following configuration file:
+```
+datastore:
+  cls: lsst.daf.butler.datastores.s3Datastore.S3Datastore
+  checksum: false
+  root: s3://test-02
+registry:
+  db: sqlite:///S3/gen3.sqlite3
+```
+
+This will initialize the datastore and will create the registry database (sqlite3 in this case)
+
+From this point all the other stack commands can be run on this butler instance. For instance:
+```
+
+Create the bucket on s3 first:
+./mc mb myminio/test-02
+
+cat butler-s3.yaml 
+datastore:
+  cls: lsst.daf.butler.datastores.s3Datastore.S3Datastore
+  checksum: false
+  root: s3://test-02
+registry:
+  db: sqlite:///S3/gen3.sqlite3
+
+butler create s3://test-02 --seed-config butler-s3.yaml --override
+
+pipetask run -d "visit = 159469 AND detector = 35" -j 1 -b S3://test-02 -i "calib/imsim,raw/imsim,refcats,skymaps/imsim" -o shared/imsim_output --register-dataset-types -p pipelines/ProcessCcd.yaml --instrument lsst.obs.lsst.LsstImSim
+```
