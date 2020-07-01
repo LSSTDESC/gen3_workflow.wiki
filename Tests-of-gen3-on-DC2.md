@@ -226,21 +226,8 @@ registry:
 
 This will initialize the datastore and will create the registry database (sqlite3 in this case)
 
-From this point all the other stack commands can be run on this butler instance. For instance:
+From this point all the other stack commands can be run on this butler. For instance:
+
 ```
-
-Create the bucket on s3 first:
-./mc mb myminio/test-02
-
-cat butler-s3.yaml 
-datastore:
-  cls: lsst.daf.butler.datastores.s3Datastore.S3Datastore
-  checksum: false
-  root: s3://test-02
-registry:
-  db: sqlite:///S3/gen3.sqlite3
-
-butler create s3://test-02 --seed-config butler-s3.yaml --override
-
 pipetask run -d "visit = 159469 AND detector = 35" -j 1 -b S3://test-02 -i "calib/imsim,raw/imsim,refcats,skymaps/imsim" -o shared/imsim_output --register-dataset-types -p pipelines/ProcessCcd.yaml --instrument lsst.obs.lsst.LsstImSim
 ```
