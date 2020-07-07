@@ -231,3 +231,33 @@ From this point all the other stack commands can be run on this butler. For inst
 ```
 pipetask run -d "visit = 159469 AND detector = 35" -j 1 -b S3://test-02 -i "calib/imsim,raw/imsim,refcats,skymaps/imsim" -o shared/imsim_output --register-dataset-types -p pipelines/ProcessCcd.yaml --instrument lsst.obs.lsst.LsstImSim
 ```
+
+## Coaddition
+In order to run the coaddition task (similar to the old `makeCoaddTempExp` + `assembleCoadd`) one need a pipeline yaml file as the following:
+
+``` 
+description: Coaddition
+instrument: lsst.obs.lsst.LsstImSim
+tasks:
+  makeWarpTask:
+    class: lsst.pipe.tasks.makeCoaddTempExp.MakeWarpTask
+    config:
+      matchingKernelSize: 29
+      makePsfMatched: True
+      modelPsf.defaultFwhm: 7.7
+      doApplyExternalPhotoCalib: False
+      doApplyExternalSkyWcs: False
+      doApplySkyCorr: False
+      doWriteEmptyWarps: True
+      python: config.warpAndPsfMatch.psfMatch.kernel['AL'].alardSigGauss = [1.0, 2.0, 4.5]
+  assembleCoadd: lsst.pipe.tasks.assembleCoadd.CompareWarpAssembleCoaddTask
+```
+
+The config entry `makePsfMatched: True` is mandatory for `pipetask` to build the graph sucessfully.
+Then the command to run the pipeline is:
+
+```
+pipetask run -d "tract = 3078" -j 8 -b Run2.2i-gen3_24/butler.yaml  -o shared/imsim_test_1 --register-dataset-types -p pipelines/Coaddition.yaml --instrument lsst.obs.lsst.LsstImSim
+```
+
+Assuming that the `processCcd` step has populated the `shared/imsim_test_1` collection.
