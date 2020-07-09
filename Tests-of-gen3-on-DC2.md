@@ -75,7 +75,7 @@ datastore:
 registry:
   db: postgresql://ccdbtcl02.in2p3.fr:6546/
 ```
-For these tests we are using a `PosixDatastore` and a `PostgreSQL` database centrally managed by CC-IN2P3. The credentials to access the database should reside in `$HOME/.lsst/db-auth.yaml`
+For these tests we are using a `PosixDatastore` and a `PostgreSQL` database centrally managed by CC-IN2P3. The credentials to access the database should reside in `$HOME/.lsst/db-auth.yaml` with permissions set to u+rw.  Example format of the db-auth.yaml is available in the [daf_butler repo](https://github.com/lsst/daf_butler/blob/master/tests/config/dbAuth/db-auth.yaml). 
 
 We can considerably accelerate the ingestion time by switching off the checksum control. This is done by adding:
 ```
@@ -102,6 +102,8 @@ ALTER TABLE instrument ALTER COLUMN exposure_max TYPE BIGINT;
 and repeat `butler register-instrument -i lsst.obs.lsst.LsstImSim  Run2.2i-gen3` a second time.
 
 This is fixed from `w_2020_24`.
+
+As of `w_2020_27` this is now ```butler register-instrument Run2.2i-gen3 lsst.obs.lsst.LsstImSim```
 
 ## Reseting the registry database
 
