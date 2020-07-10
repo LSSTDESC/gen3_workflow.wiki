@@ -84,7 +84,9 @@ registry:
   namespace: lsst_27
 ```
 
-Remark: Be careful with the notion of "schema" in postgres which is confusing with respect to other database system. Namespace is less misleading.
+Remark 1: Be careful with the notion of "schema" in postgres which is confusing with respect to other database system. Namespace is less misleading.
+
+Remark 2: From Michele Gower: _"You can pass this as the seed config to the butler create and/or use it with the DAF_BUTLER_CONFIG_PATH (for when an individual may be hopping between different schemas on different runs)"_
 
 For these tests we are using a `PosixDatastore` and a `PostgreSQL` database centrally managed by CC-IN2P3. The credentials to access the database should reside in `$HOME/.lsst/db-auth.yaml` with permissions set to u+rw.  Example format of the db-auth.yaml is available in the [daf_butler repo](https://github.com/lsst/daf_butler/blob/master/tests/config/dbAuth/db-auth.yaml). 
 
