@@ -178,7 +178,7 @@ ref_cats have been ingested using this piece of code: `https://github.com/LSSTDE
 raw can also be ingested directly using:
 
 ```
-butler ingest-raws Run2.2i-gen3 -d /sps/lsst/datasets/desc/DC2/Run2.2i/sim/y1-wfd/00 - done --output-run "raw/imsim"
+butler ingest-raws Run2.2i-gen3 -d /sps/lsst/datasets/desc/DC2/Run2.2i/sim/y1-wfd/00 --output-run "raw/imsim"
 ```
 
 After ingestion the visit(s) should be defined. This is in principle done with the `butler define-visits` command but at the moment (june 2020) this command is looping through all the existing exposures and throw an error if some of them have already been defined. 
