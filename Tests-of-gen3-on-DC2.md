@@ -76,7 +76,7 @@ registry:
   db: postgresql://ccdbtcl02.in2p3.fr:6546/lsst
 ```
 Where `lsst` in the `db` entry is the name of the database.
-One can also specify a specific schema from this database by having something like:
+One can also specify a specific schema from this database with something like:
 
 ```
 registry:
@@ -84,6 +84,7 @@ registry:
   namespace: lsst_27
 ```
 
+Remark: Be careful with the notion of "schema" in postgres which is confusing with respect to other database system. Namespace is less misleading.
 
 For these tests we are using a `PosixDatastore` and a `PostgreSQL` database centrally managed by CC-IN2P3. The credentials to access the database should reside in `$HOME/.lsst/db-auth.yaml` with permissions set to u+rw.  Example format of the db-auth.yaml is available in the [daf_butler repo](https://github.com/lsst/daf_butler/blob/master/tests/config/dbAuth/db-auth.yaml). 
 
