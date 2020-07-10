@@ -73,8 +73,18 @@ datastore:
     table: posix_datastore_records
   root: <butlerRoot>
 registry:
-  db: postgresql://ccdbtcl02.in2p3.fr:6546/
+  db: postgresql://ccdbtcl02.in2p3.fr:6546/lsst
 ```
+Where `lsst` in the `db` entry is the name of the database.
+One can also specify a specific schema from this database by having something like:
+
+```
+registry:
+  db: postgresql://ccdbtcl02.in2p3.fr:6546/lsst
+  namespace: lsst_27
+```
+
+
 For these tests we are using a `PosixDatastore` and a `PostgreSQL` database centrally managed by CC-IN2P3. The credentials to access the database should reside in `$HOME/.lsst/db-auth.yaml` with permissions set to u+rw.  Example format of the db-auth.yaml is available in the [daf_butler repo](https://github.com/lsst/daf_butler/blob/master/tests/config/dbAuth/db-auth.yaml). 
 
 We can considerably accelerate the ingestion time by switching off the checksum control. This is done by adding:
@@ -87,7 +97,7 @@ The command to create the butler is:
 
 ```butler create --seed-config butler.yaml Run2.2i-gen3```
 
-`Run2.2i-gen3` will be needed to specify the root location of the butler.
+`Run2.2i-gen3` is the root location of the butler.
 
 We then need to register the `obs_lsst imsim` instrument with:
 
