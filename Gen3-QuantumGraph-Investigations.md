@@ -139,6 +139,7 @@ butler.yaml  gen3.sqlite3
 $ python $GEN3_WORKFLOW_DIR/scripts/gen3_scripts/convert_gen2-repo.py
 ```
 Note that this script doesn't convert the brighter-fatter kernels in the `gen2-repo/calibrations` folder or the full sky-frame images in `gen2-repo/CALIB/SKY` folder.  Those aren't needed for now to run the Gen3 processing.
+
 4. An existing skymap in the Gen2 repo could, in principle, be converted, but it's easier for now to simply create it from scratch.  For this, we'll use the `gen3_workflow/config/makeSkyMap.py` config file.  That config file is a slightly modified version of the one currently in `obs_lsst/config`:
 ```
 $ makeGen3Skymap.py gen3-repo skymaps/imsim --config-file $GEN3_WORKFLOW_DIR/config/makeSkyMap.py
