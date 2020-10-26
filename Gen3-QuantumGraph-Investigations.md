@@ -1,8 +1,10 @@
 ## 2020-10-26 Running individual quanta in a QuantumGraph
-As Jim B. showed in his [Rubin Operations Bootcamp tutorial](https://github.com/lsst-dm/obs-bootcamp-2020-bosch-tutorial/blob/master/command-line-tutorial.md), one can execute a pipeline by providing the `--pipeline` option to the `pipetask run` command.  Alternatively, if one has a QuantumGraph pickle file, that can be specified instead of the yaml definition:
+The examples in this post use `lsst_distrib w_2020_43`.
+
+As Jim B. showed in his [Rubin Operations Bootcamp tutorial](https://github.com/lsst-dm/obs-bootcamp-2020-bosch-tutorial/blob/master/command-line-tutorial.md), one can execute a pipeline by providing the `--pipeline` option to the `pipetask run` command.  Alternatively, if one has a [QuantumGraph pickle file](#generating-a-quantumgraph-from-a-yaml-pipeline-definition), that file can be specified with the `--qgraph` option instead of the yaml definition:
 ```
-$ pipetask run -b gen3-repo/ -i LSSTCam-imSim/raw/all,LSSTCam-imSim/ca
-lib,ref_cat,skymaps/imsim --output-run shared/single_ccd_DRP --qgraph DRP_3828_24_177.pickle 
+$ pipetask run -b gen3-repo/ -i LSSTCam-imSim/raw/all,LSSTCam-imSim/calib,ref_cat,skymaps/imsim \
+   --output-run shared/single_ccd_DRP --qgraph DRP_3828_24_177.pickle 
 ctrl.mpexec.cmdLineFwk INFO: QuantumGraph contains 11 quanta for 11 tasks
 conda.common.io INFO: overtaking stderr and stdout
 conda.common.io INFO: stderr and stdout yielding back
@@ -11,8 +13,105 @@ isr INFO: Assembling CCD from amplifiers.
 isr INFO: Applying bias correction.
 isr INFO: Applying crosstalk correction.
 isr.crosstalk INFO: Applying crosstalk correction.
-...
+<...>
 ```
+Having the QuantumGraph for a given pipeline execution is useful since it provides access to the graph nodes that contain the individual quanta of processing tasks:
+```
+from lsst.daf.butler import DimensionUniverse
+from lsst.pipe.base import QuantumGraph
+
+qgraph_file = 'DRP_3828_24_177.pickle'
+with open(qgraph_file, 'rb') as fd:
+    qgraph = QuantumGraph.load(fd, DimensionUniverse())
+
+nodes = list(qgraph)
+for i, node in enumerate(nodes):
+    print(i, node.taskDef)
+```
+This code snippet produces the following screen output:
+```
+0 TaskDef(IsrTask, label=isr)
+1 TaskDef(CharacterizeImageTask, label=charImage)
+2 TaskDef(CalibrateTask, label=calibrate)
+3 TaskDef(MakeWarpTask, label=makeWarpTask)
+4 TaskDef(CompareWarpAssembleCoaddTask, label=assembleCoadd)
+5 TaskDef(DetectCoaddSourcesTask, label=detection)
+6 TaskDef(MergeDetectionsTask, label=mergeDetections)
+7 TaskDef(DeblendCoaddSourcesSingleTask, label=deblend)
+8 TaskDef(MeasureMergedCoaddSourcesTask, label=measure)
+9 TaskDef(MergeMeasurementsTask, label=mergeMeasurements)
+10 TaskDef(ForcedPhotCoaddTask, label=forcedPhotCoadd)
+```
+We can look at each node to inspect the input and outputs, e.g.,
+```
+deblend_node = node[7]
+
+print(deblend_node.taskDef)
+print('Inputs:')
+for key, value in deblend_node.quantum.inputs.items():
+    print(f'{key}:')
+    print('  ', value)
+    print()
+
+print()
+print('Outputs:')
+for key, value in deblend_node.quantum.outputs.items():
+    print(f'{key}:')
+    print('  ', value)
+    print()
+```
+which produces
+```
+TaskDef(DeblendCoaddSourcesSingleTask, label=deblend)
+Inputs:
+DatasetType('deepCoadd_mergeDet', {skymap, tract, patch}, SourceCatalog):
+   [DatasetRef(DatasetType('deepCoadd_mergeDet', {skymap, tract, patch}, SourceCatalog), {skymap: DC2, tract: 3828, patch: 24})]
+
+DatasetType('deepCoadd_calexp', {band, skymap, tract, patch}, ExposureF):
+   [DatasetRef(DatasetType('deepCoadd_calexp', {band, skymap, tract, patch}, ExposureF), {band: i, skymap: DC2, tract: 3828, patch: 24})]
+
+
+Outputs:
+DatasetType('deepCoadd_deblendedFlux', {band, skymap, tract, patch}, SourceCatalog):
+   [DatasetRef(DatasetType('deepCoadd_deblendedFlux', {band, skymap, tract, patch}, SourceCatalog), {band: i, skymap: DC2, tract: 3828, patch: 24})]
+
+DatasetType('deblend_metadata', {band, skymap, tract, patch}, PropertySet):
+   [DatasetRef(DatasetType('deblend_metadata', {band, skymap, tract, patch}, PropertySet), {band: i, skymap: DC2, tract: 3828, patch: 24})]
+```
+This shows that the deblending task has two types of inputs, a `SourceCatalog` from the `MergeDetectionsTask` and `ExposureF` objects from the `DectectCoaddSourcesTask`; and two outputs, a `SourceCatalog` containing the deblended fluxes and a `PropertySet` containing metadata associated with the deblending.  These same dependencies can be seen in the [DAG shown below](#visualizing-a-quantumgraph), but the point is that the interface provides programmatic access that can be used to control the execution of a pipeline.
+
+### Running individual quanta
+One way to run individual quanta contained in a QuantumGraph would be to repackage the node containing a given quantum as a stand-alone QuantumGraph and write the associated pickle file.  Let's do this for the `IsrTask` so that we can run it without needing any outputs from other parts of the DRP pipeline:
+```
+isr_node = nodes[0]
+
+subgraph = qgraph.subset(isr_node)
+with open('isr_quantum_3828_24_177.pickle', 'wb') as fd:
+    subgraph.save(fd)
+```
+We can run this using `pipetask run --qgraph` as we did for the full QuantumGraph pickle file:
+```
+$ pipetask run -b gen3-repo/ -i LSSTCam-imSim/raw/all,LSSTCam-imSim/calib,ref_cat,skymaps/imsim \
+>   --output-run shared/isr_test --qgraph isr_quantum_3828_24_177.pickle
+ctrl.mpexec.cmdLineFwk INFO: QuantumGraph contains 1 quanta for 1 tasks
+conda.common.io INFO: overtaking stderr and stdout
+conda.common.io INFO: stderr and stdout yielding back
+isr INFO: Converting exposure to floating point values.
+isr INFO: Assembling CCD from amplifiers.
+isr INFO: Applying bias correction.
+isr INFO: Applying crosstalk correction.
+isr.crosstalk INFO: Applying crosstalk correction.
+isr INFO: Masking NAN value pixels.
+isr INFO: Widening saturation trails.
+isr INFO: Applying dark correction.
+isr INFO: Applying flat correction.
+isr INFO: Applying fringe correction after flat.
+isr.fringe INFO: Filter not found in FringeTaskConfig.filters. Skipping fringe correction.
+isr INFO: Interpolating masked pixels.
+isr WARN: No rough magnitude zero point set for filter i.
+isr INFO: Setting rough magnitude zero point: 31.692803
+```
+Persisting the individual quanta as separate QuantumGraph pickle files and executing those as `pipetask run` command lines _appears_ to be the approach taken by the [ctrl_bps](https://github.com/lsst/ctrl_bps) "Batch Production Service" package.  The execution of the pipeline is managed on the backend by a [workflow engine implementation](https://github.com/lsst/ctrl_bps/tree/master/python/lsst/ctrl/bps/workflow).  The existing workflow engines use either Pegasus or HTCondor. For running at NERSC or similar sites, DESC may want to implement its own workflow engine to use with `ctrl_bps`, thereby insulating us from changes to the Gen3 interfaces. 
 
 ## 2020-10-25 Generating QuantumGraphs with Gen3
 
@@ -102,7 +201,8 @@ py.warnings WARN: /opt/lsst/software/stack/stack/miniconda3-py37_4.8.2-cb4e2dc/L
 
 ctrl.mpexec.cmdLineFwk INFO: QuantumGraph contains 368 quanta for 11 tasks
 ```
-The resulting pickle file, `DRP_3828_24.pickle', contains the QuantumGraph composed of the 368 quanta for the 11 separate tasks (e.g., IsrTask, CharacterizeImageTask, etc.) needed to process the data for tract 3828, patch 24.  The file `DRP_3828_24.dot` contains a diagram depicting the DAG of that pipeline with all of the relationships between the tasks and their inputs and outputs.  Even though the repo contains a tiny amount of data (~100 sensor-visits), rendering that DAG would make a rather large diagram.   We can generate the DAG for the DRP processing of a single CCD for a specific visit by adding those to the data selection option:
+### Visualizing a QuantumGraph
+The resulting pickle file, `DRP_3828_24.pickle`, contains the QuantumGraph composed of the 368 quanta for the 11 separate tasks (e.g., `IsrTask`, `CharacterizeImageTask`, etc.) needed to process the data for tract 3828, patch 24.  The file `DRP_3828_24.dot` contains a diagram depicting the DAG of that pipeline with all of the relationships between the tasks and their inputs and outputs.  Even though the repo contains a tiny amount of data (~100 sensor-visits), rendering that DAG would make a rather large diagram.   We can generate the DAG for the DRP processing of a single CCD for a specific visit by adding appropriate constraints to the data selection option:
 ```
 $ pipetask qgraph \
    -d "tract=3828 AND patch=24 AND detector=177 AND visit=192355" \
@@ -113,5 +213,5 @@ $ pipetask qgraph \
    --save-qgraph DRP_3828_24_177.pickle \
    --qgraph-dot DRP_3828_24_177.dot
 ```
-Here is the resulting diagram:
+To make a png of the DAG, we run `dot -Tpng DRP_3828_24_177.dot > DRP_3828_24_177.png`:
 ![](https://user-images.githubusercontent.com/1994473/97138871-623fcd80-1716-11eb-9e29-5bdcc3ef03b2.png)
