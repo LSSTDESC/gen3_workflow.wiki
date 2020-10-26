@@ -1,3 +1,19 @@
+## 2020-10-26 Running individual quanta in a QuantumGraph
+As Jim B. showed in his [Rubin Operations Bootcamp tutorial](https://github.com/lsst-dm/obs-bootcamp-2020-bosch-tutorial/blob/master/command-line-tutorial.md), one can execute a pipeline by providing the `--pipeline` option to the `pipetask run` command.  Alternatively, if one has a QuantumGraph pickle file, that can be specified instead of the yaml definition:
+```
+$ pipetask run -b gen3-repo/ -i LSSTCam-imSim/raw/all,LSSTCam-imSim/ca
+lib,ref_cat,skymaps/imsim --output-run shared/single_ccd_DRP --qgraph DRP_3828_24_177.pickle 
+ctrl.mpexec.cmdLineFwk INFO: QuantumGraph contains 11 quanta for 11 tasks
+conda.common.io INFO: overtaking stderr and stdout
+conda.common.io INFO: stderr and stdout yielding back
+isr INFO: Converting exposure to floating point values.
+isr INFO: Assembling CCD from amplifiers.
+isr INFO: Applying bias correction.
+isr INFO: Applying crosstalk correction.
+isr.crosstalk INFO: Applying crosstalk correction.
+...
+```
+
 ## 2020-10-25 Generating QuantumGraphs with Gen3
 
 In this post, we'll generate a QuantumGraph from a yaml pipeline definition using Gen3 tools that will run on DC2 data.
@@ -86,9 +102,16 @@ py.warnings WARN: /opt/lsst/software/stack/stack/miniconda3-py37_4.8.2-cb4e2dc/L
 
 ctrl.mpexec.cmdLineFwk INFO: QuantumGraph contains 368 quanta for 11 tasks
 ```
-The resulting pickle file, `DRP_3828_24.pickle', contains the QuantumGraph composed of the 368 quanta for the 11 separate tasks (e.g., IsrTask, CharacterizeImageTask, etc.) needed to process the data for tract 3828, patch 24.  The file `DRP_3828_24.dot` contains a diagram depicting the DAG of that pipeline with all of the relationships between the tasks and their inputs and outputs.  Even though the repo contains a tiny amount of data (~100 sensor-visits), rendering that DAG would make a rather large diagram.   We can generate the DAG for the DRP processing of a single CCD by using the data selection
+The resulting pickle file, `DRP_3828_24.pickle', contains the QuantumGraph composed of the 368 quanta for the 11 separate tasks (e.g., IsrTask, CharacterizeImageTask, etc.) needed to process the data for tract 3828, patch 24.  The file `DRP_3828_24.dot` contains a diagram depicting the DAG of that pipeline with all of the relationships between the tasks and their inputs and outputs.  Even though the repo contains a tiny amount of data (~100 sensor-visits), rendering that DAG would make a rather large diagram.   We can generate the DAG for the DRP processing of a single CCD for a specific visit by adding those to the data selection option:
 ```
--d "abstract_filter='i' and tract=3828 and patch=24 and detector=177"
+$ pipetask qgraph \
+   -d "tract=3828 AND patch=24 AND detector=177 AND visit=192355" \
+   -i "LSSTCam-imSim/raw/all,LSSTCam-imSim/calib,ref_cat,skymaps/imsim" \
+   -b gen3-repo \
+   --instrument lsst.obs.lsst.LsstCamImSim \
+   --pipeline ${GEN3_WORKFLOW_DIR}/pipelines/DRP.yaml \
+   --save-qgraph DRP_3828_24_177.pickle \
+   --qgraph-dot DRP_3828_24_177.dot
 ```
-in the `pipetask qgraph` command.   Here is the resulting diagram:
+Here is the resulting diagram:
 ![](https://user-images.githubusercontent.com/1994473/97138871-623fcd80-1716-11eb-9e29-5bdcc3ef03b2.png)
