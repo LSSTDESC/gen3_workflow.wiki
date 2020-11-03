@@ -1,3 +1,56 @@
+## 2020-11-03 Using Parsl to run a DRP pipeline instance
+The examples in this post use `lsst-distrib w_2020_44`.
+
+As noted [below](https://github.com/LSSTDESC/gen3_workflow/wiki/Gen3-QuantumGraph-Investigations#running-individual-quanta), one can decompose a QuantumGraph into nodes/quanta that correspond to individual, _concrete_ instances of tasks like ISR, deblending, or forced photometry on specific input data.  Since the Gen3 code computes the expected inputs and outputs of each of these task instances, one can form a detailed DAG for every processing instance and data product in a particular pipeline processing of an input dataset.  One can use that DAG to with a "workflow engine" to manage the execution of such a pipeline for a given set of computing resources.  The [`ctrl_bps`](https://github.com/lsst/ctrl_bps) package does that using HTCondor/DAGMan- and Pegasus-based workflow engines.
+
+Based on the `ctrl_bps` implementation, I've written a lighter weight module, [`task_graph.py`](https://github.com/LSSTDESC/gen3_workflow/blob/u/jchiang/gen3_scripts/scripts/gen3_setup/task_graph.py), that has similar basic functionality while allowing me to see how a very simple Parsl-based implementation might work.
+
+The key component of this module is the [`Task`](https://github.com/LSSTDESC/gen3_workflow/blob/u/jchiang/gen3_scripts/scripts/gen3_setup/task_graph.py#L104) class, which holds the execution information for a given quantum in a Gen3 QuantumGraph, i.e., the pipeline task to run and its input and outputs.   Following what's done in `ctrl_bps`, that quantum can be persisted to a pickle file on disk and then executed with a generic `pipetask run --qgraph <filename>` command line.   For running in Parsl, we just need to wrap that command line as a `bash_app`:
+```
+@parsl.bash_app
+def run_quantum(task, inputs=(), stdout=None, stderr=None):
+    """
+    Run the quantum associated with the specified task.
+    If the task's outputs are present in the repo, it's done so
+    return an empty string as a no-op command line.
+    """
+    if task.done:
+        return ''
+    return task.command_line()
+```
+where the `Task.command_line` function is defined as
+```
+   def command_line(self):
+        """
+        Write the QuantumGraph node associated with this task as a
+        subgraph to a pickle file and generate the `pipetask run` command
+        line to execute the subgraph.
+        """
+        config = dict(self.task_graph.config)
+        config['quantum_file'] = self.write_subgraph()     # This line writes the pickle file.
+        return '''time pipetask run -b %(butlerConfig)s \\
+        -i %(inCollection)s \\
+        --output-run %(outCollection)s --extend-run --skip-init-writes \\
+        --qgraph %(quantum_file)s --skip-existing \\
+        --no-versions''' % config
+```
+Each `Task` object has a list of prerequisite tasks, the `Task.prereqs` attribute; and with that one can define a `Task.get_future()` function that recursively creates the DAG that Parsl executes:
+```
+    def get_future(self):
+        """
+        Return the future of the run_quantum bash_app that is
+        used to execute this task, collecting input futures from
+        this task's prerequisite tasks.
+        """
+        if self.future is None:
+            inputs = [_.get_future() for _ in self.prereqs]
+            self.future = run_quantum(self, inputs=inputs, **self.log_files())
+        return self.future
+```
+So if one has the `Task` object for a particular task in the pipeline instance, e.g., the `ForcedPhotCoaddTask`, one need only call its `.get_future()` method and Parsl will execute the parts of the DAG on which that task depends as well as the task itself.
+
+Being able to work with the QuantumGraph and its quanta is an enormous simplification over the work that we are currently doing to keep track of the visits, filters, tracts, patches, etc. for each of the pipetasks in a Gen2-based DRP pipeline (see [for example](https://github.com/LSSTDESC/ImageProcessingPipelines/blob/master/workflows/parsl/tracts.py)).
+
 ## 2020-10-26 Running individual quanta in a QuantumGraph
 The examples in this post use `lsst_distrib w_2020_43`.
 
