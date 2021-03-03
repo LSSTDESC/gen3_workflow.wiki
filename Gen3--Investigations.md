@@ -2,6 +2,7 @@
 
 ### CPU time and maximum RSS usage for DC2 Run2.2i Y1 tract 3828
 The examples in this post use `lsst_distrib w_2021_08` and `lsst_distrib v19.0.0`
+
 Here cpu times and maximum RSS values for the coadd/multiband pipeline tasks run on Run2.2i Y1 DC2 for tract 3828:
 
 ![](https://user-images.githubusercontent.com/1994473/109740294-e7813600-7b7f-11eb-9162-a209bf33d062.png)
