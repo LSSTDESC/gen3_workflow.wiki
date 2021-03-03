@@ -1,5 +1,26 @@
+## 2021-03-02 Resource usage for DRP processing using Gen3 vs Gen2
+
+### CPU time and maximum RSS usage for DC2 Run2.2i Y1 tract 3828
+The examples in this post use `lsst_distrib w_2021_08` and `lsst_distrib v19.0.0`
+Here cpu times and maximum RSS values for the coadd/multiband pipeline tasks run on Run2.2i Y1 DC2 for tract 3828:
+
+![](https://user-images.githubusercontent.com/1994473/109740294-e7813600-7b7f-11eb-9162-a209bf33d062.png)
+
+These data were [extracted](https://github.com/LSSTDESC/gen3_workflow/blob/u/jchiang/gen3_scripts/python/desc/gen3_workflow/gather_resource_info.py) from the repo metadata that stored for some of the pipeline tasks.  Note that only the first 20 patches that finished are included in these data.  The other 29 patches aren't fully processed and probably contain more visits per patch, which would yield longer run times for the all of these tasks.
+
+Gen2 DRP processing also stores these metadata, so I've scrapped the tract 3828 values from the descdm DR2 repo at NERSC, `/global/cscratch1/sd/descdm/DC2/DR2/repo`:
+
+![](https://user-images.githubusercontent.com/1994473/109740276-dfc19180-7b7f-11eb-917a-8c77dc4550ea.png)
+
+Note that both of these datasets were processed on Cori-KNL nodes.   Extracting the same stats for 3828 from [the performance runs I did on Cori-Haswell](https://github.com/LSSTDESC/gen3_workflow/wiki/Resource-Usage-Testing-with-Gen2-pipe_tasks) shows similar memory footprints, but about a factor ~6 shorter cpu times:
+
+![](https://user-images.githubusercontent.com/1994473/109741223-7a6ea000-7b81-11eb-99ff-0de25ae36689.png)
+
+### Implications for Gen3 processing
+Checkpointing isn't available for single quanta tasks, so the long cpu times of ~10 hours are problematic for running in the NERSC batch queues with Parsl.  To make these jobs more manageable, Jim B suggests using smaller patches.  This can be set in the [`makeSkyMap.py` config file](https://github.com/LSSTDESC/gen3_workflow/blob/u/jchiang/gen3_scripts/config/makeSkyMap.py).
+
 ## 2020-11-03 Using Parsl to run a DRP pipeline instance
-The examples in this post use `lsst-distrib w_2020_44`.
+The examples in this post use `lsst_distrib w_2020_44`.
 
 As noted [below](https://github.com/LSSTDESC/gen3_workflow/wiki/Gen3-QuantumGraph-Investigations#running-individual-quanta), one can decompose a QuantumGraph into nodes/quanta that correspond to individual, _concrete_ instances of tasks like ISR, deblending, or forced photometry on specific input data.  Since the Gen3 code computes the expected inputs and outputs of each of these task instances, one can form a detailed DAG for every processing instance and data product in a particular pipeline processing of an input dataset.  One can use that DAG to with a "workflow engine" to manage the execution of such a pipeline for a given set of computing resources.  The [`ctrl_bps`](https://github.com/lsst/ctrl_bps) package does that using HTCondor/DAGMan- and Pegasus-based workflow engines.
 
