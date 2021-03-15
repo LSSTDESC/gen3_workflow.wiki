@@ -1,3 +1,41 @@
+## 2021-03-15 Exporting DRP outputs from a Gen3 repo into a new Gen3 repo
+The work in this post used `lsst_distrib w_2021_08` for doing the single frame processing of the tract 3282 Y1 data and used `lsst_distrib w_2021_11` for exporting the data from the old repo and setting up and importing into the new repo.
+
+### Exporting collections from a Gen3 repo
+The data of interest are the outputs from running [single frame processing](https://github.com/LSSTDESC/gen3_workflow/blob/u/jchiang/gen3_scripts/pipelines/SingleFrameProcessing.yaml) so that they don't need to be regenerated when switching to a new weekly/repo.  AFAIK, there's no general script or `butler` command to do this, so I wrote [one for our special case](https://github.com/LSSTDESC/gen3_workflow/blob/u/jchiang/gen3_scripts/scripts/gen3_setup/export_drp_outputs.py).  Here's the command I used to export those data from the `w_2021_08` processing at NERSC:
+```
+$ python $GEN3_WORKFLOW_DIR/scripts/gen3_setup/export_drp_outputs.py gen3-3828-y1 --collections shared/sfp_3828_y1/20210223T191036Z \
+      --export-file export_sfp_3828_y1.yaml
+```
+where the desired collection name is ascertained using the `butler query-collections` command.
+
+### Importing into a new Gen3 repo
+I created the new Gen3 repo with `w_2021_11`:
+```
+$ butler create --seed-config butler_seed.yaml gen3-3828-y1
+```
+where `butler_seed.yaml` contains
+```
+datastore:
+  checksum: false
+  root: <butlerRoot>
+registry:
+  db: postgresql://db.postgres-desc-dev.dev-cattle.stable.spin.nersc.org:5432/desc_dm_gen3_spin
+  namespace: <schema_name>
+```
+Here `<schema_name>` would be replaced by the name of the desired schema in the postgres db.
+
+Using the [`convert_gen2-repo.py`](https://github.com/LSSTDESC/gen3_workflow/blob/u/jchiang/gen3_scripts/scripts/gen3_setup/convert_gen2-repo.py) script, I converted one of our test Gen2 repos.  That script will ingest the raw, CALIB, and ref cat files from the input repo; it will register the `DC2` skymap; and it will set a default collection consisting of those inputs:
+```
+$ python $GEN3_WORKFLOW_DIR/scripts/gen3_setup/convert_gen2-repo.py /global/cscratch1/sd/descdm/Gen3/Gen2_repos/tract_3828_y1 gen3-3828-y1
+```
+
+Importing the data exported from the original (`w_2021_08`-based) repo is a single butler command:
+```
+$ butler import <full_path_to_new_repo> <full_path_to_old_repo> --export-file <full_path_to_export_file>
+```
+Using full paths here is recommended by the DM team.
+
 ## 2021-03-02 Resource usage for DRP processing using Gen3 vs Gen2
 
 ### CPU time and maximum RSS usage for DC2 Run2.2i Y1 tract 3828
