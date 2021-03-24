@@ -1,3 +1,21 @@
+## 2021-03-23 Resource Usage for DRP Pipeline Tasks
+The results shown in this post used `lsst_distrib w_2021_12`.
+
+### Using a `DiscreteSkyMap` with smaller patches
+To make the job run times more manageable on the KNL batch queues, I've used patch sizes, 2000x2000 pixels, that are a factor 4 smaller than the patches in the standard DC2 skymap.  Because of problems loading an all-sky skymap with 4 times as many patches into a postgres-based registry, I used a `DiscreteSkyMap`, made with [this config](https://github.com/LSSTDESC/gen3_workflow/blob/u/jchiang/gen3_scripts/config/discreteSkyMap-DC2.py), that just encloses the DC2 WFD region:
+
+<img src="https://user-images.githubusercontent.com/1994473/112242653-86420500-8c09-11eb-822c-6104e6787a97.png" width="400">
+<img src="https://user-images.githubusercontent.com/1994473/112242669-8e01a980-8c09-11eb-9af8-df1ac163c9a2.png" width="400">
+
+The figure on the left shows the full, single tract for this `DiscreteSkyMap`, and the figure on the right shows a zoom in on DC2 tract 3828, which is the region covering the data considered here.  The red rectangles are the 7x7 patches covering tract 3828, and the blue rectangles are a subset of patches from the single tract in the `DiscreteSkyMap`.
+
+### Pipetask Resource Usage
+Here are some memory usage for various coaddition/multiband processing tasks. 
+
+![](https://user-images.githubusercontent.com/1994473/112241257-22b6d800-8c07-11eb-9125-ef958a20d5a4.png)
+
+Modulo the outliers at low numbers of visits for the `assembleCoadd` and `detection` tasks, this should be sufficient get rough estimates of the needed memory usage to use with the Parsl `WorkQueueExecutor`. 
+
 ## 2021-03-15 Exporting DRP outputs from a Gen3 repo into a new Gen3 repo
 The work in this post used `lsst_distrib w_2021_08` for doing the single frame processing of the tract 3282 Y1 data and used `lsst_distrib w_2021_11` for exporting the data from the old repo and setting up and importing into the new repo.
 
