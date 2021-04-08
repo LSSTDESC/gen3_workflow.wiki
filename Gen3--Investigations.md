@@ -1,3 +1,45 @@
+## 2021-04-07 Set up to use Parsl's `WorkQueueExecutor`
+This post uses `lsst_distrib w_2021_14`.
+
+Parsl's `WorkQueueExecutor` will use client-provided information on the resources needed for each task (memory usage, cores required, and disk space used) to automatically run in parallel as many tasks as possible on the available nodes.  We have a [`work_queue`-based Parsl config](https://github.com/LSSTDESC/gen3_workflow/blob/u/jchiang/gen3_scripts/python/desc/gen3_workflow/bps/wms/parsl/workQueue_knl_config.py) that runs on the Cori-KNL nodes at NERSC, and to use it, one needs to install the [ndcctools](https://anaconda.org/conda-forge/ndcctools) software (which provides the `work_queue` module) as well as a development version of Parsl.
+
+For running at NERSC with the `lsst_distrib` builds available on cvmfs, I create a local conda environment that can be "stacked" on top of the `lsst_distrib` conda environment.  Here are the installation steps:
+
+Set up a recent distribution of the stack:
+```
+$ LSST_DISTRIB=/cvmfs/sw.lsst.eu/linux-x86_64/lsst_distrib/w_2021_14
+$ source ${LSST_DISTRIB}/loadLSST.bash
+```
+Specify a directory for the local conda environment:
+```
+$ wq_env=`pwd -P`/wq_env
+```
+Create the local environment for ndcctools and parsl:
+```
+$ conda create --prefix ${wq_env}
+```
+Activate the new environment, stacking it on top of the current environment:
+```
+$ conda activate --stack ${wq_env}
+```
+Install a version of ndcctools compatible with the python version (3.8) in the stack:
+```
+$ conda install -c conda-forge ndcctools=7.2.6=py38h4630a5e_0 --no-deps
+```
+The `--no-deps` option is needed to prevent conda from installing different versions of python as well as several other packages.  The above distribution seems to work fine with the python environment that's included with `lsst_distrib w_2021_14`.  If a different version of ndcctools is needed, the available ones can be seen with
+```
+$ conda search -c conda-forge ndcctools
+```
+Install the development version of parsl in the same area:
+```
+$ pip install --prefix ${wq_env} 'parsl[monitoring,workqueue] @ git+https://github.com/parsl/parsl@lsst-dm-202103'
+```
+Update the PYTHONPATH and PATH environment variables as needed:
+```
+$ export PYTHONPATH=${wq_env}/lib/python3.8/site-packages:${PYTHONPATH}
+$ export PATH=${wq_env}/bin:${PATH}
+```
+
 ## 2021-03-23 Resource Usage for DRP Pipeline Tasks
 The results shown in this post used `lsst_distrib w_2021_12`.
 
