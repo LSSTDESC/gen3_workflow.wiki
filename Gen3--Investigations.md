@@ -1,3 +1,19 @@
+## 2021-04-16 Adding Brighter-Fatter kernels to Gen3 DC2 repos
+This post uses `lsst_distrib w_2021_15`.
+
+I've created Brighter-Fatter kernels from the DC2 calibration flats using the photon transfer curve pipeline, [`cpPtc.yaml`](https://github.com/lsst/obs_lsst/blob/w.2021.15/pipelines/imsim/cpPtc.yaml), and the brighter-fatter kernel pipeline, [`cpBfkSolve.yaml`](https://github.com/lsst/obs_lsst/blob/w.2021.15/pipelines/imsim/cpBfkSolve.yaml), that are available in `w_2021_15`.
+
+To add the brighter-fatter kernels to a Gen3 DC2 repo at NERSC, they need to be imported first:
+```
+$ butler import <full path to gen3 repo> /global/cscratch1/sd/descdm/Gen3/dc2-bfk-calibs/dc-bfk-calibs \
+   --export-file /global/cscratch1/sd/descdm/Gen3/dc2-bfk-calibs/export_bfk_calibs.yaml
+```
+Then they need to be certified:
+```
+$ butler certify-calibrations <gen3 repo> shared/bfk/20210415T142710Z LSSTCam-imSim/calib
+```
+That specific run name, `shared/bfk/20210415T142710Z`, must be used for these data.  The calibration collection `LSSTCam-imSim/calib` is the one that is set up by default when converting a Gen2 repo with [this script](https://github.com/LSSTDESC/gen3_workflow/blob/u/jchiang/gen3_scripts/scripts/gen3_setup/convert_gen2-repo.py).
+
 ## 2021-04-07 Set up to use Parsl's `WorkQueueExecutor`
 This post uses `lsst_distrib w_2021_14`.
 
