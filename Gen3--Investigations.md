@@ -10,7 +10,8 @@ $ butler import <full path to gen3 repo> /global/cscratch1/sd/descdm/Gen3/dc2-bf
 ```
 and then they need to be certified:
 ```
-$ butler certify-calibrations <gen3 repo> shared/bfk/20210415T142710Z LSSTCam-imSim/calib
+$ butler certify-calibrations <gen3 repo> shared/bfk/20210415T142710Z LSSTCam-imSim/calib \
+    --begin-date 1980-01-01 --end-date 2050-01-01 bfk
 ```
 The run name, `shared/bfk/20210415T142710Z`, must be used for these data.  The calibration collection `LSSTCam-imSim/calib` is the one that is set up by default when converting a Gen2 repo with [this script](https://github.com/LSSTDESC/gen3_workflow/blob/u/jchiang/gen3_scripts/scripts/gen3_setup/convert_gen2-repo.py).
 
