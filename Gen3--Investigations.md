@@ -19,7 +19,7 @@ Running the equivalent of processCcd on a full (189 CCDs) DC2 i-band visit, both
 
 ![](https://user-images.githubusercontent.com/1994473/115149543-7e635e00-a019-11eb-8704-dbb1e5cc6f62.png)
 
-This shows the hexbin distributions of the PSF size (`T = (base_SdssShape_xx + base_SdssShape_yy)*(0.2 arcsec)**2`) for point-like sources with (smaller hexbins, cyan points) and without (larger hexbins, red points) brighter-fatter correction applied.  The red and cyan points are the median values of `T` in bins centered on each point in `psf_mag`.
+This shows the hexbin distributions of the PSF size (`T = (base_SdssShape_xx + base_SdssShape_yy)*(0.2 arcsec)**2`) for point-like sources with the brighter-fatter corrections applied (smaller hexbins, cyan points) and without them applied (larger hexbins, red points).  The red and cyan points are the median values of `T` in bins centered on each point in `psf_mag`.
 
 One notable feature of the processing is that the `isr` task requires ~2.6 GB of memory with the BF correction applied and only ~1.5 GB when it is disabled.
 
