@@ -15,6 +15,14 @@ $ butler certify-calibrations <gen3 repo> shared/bfk/20210415T142710Z LSSTCam-im
 ```
 The run name, `shared/bfk/20210415T142710Z`, must be used for these data.  The calibration collection `LSSTCam-imSim/calib` is the one that is set up by default when converting a Gen2 repo with [this script](https://github.com/LSSTDESC/gen3_workflow/blob/u/jchiang/gen3_scripts/scripts/gen3_setup/convert_gen2-repo.py).
 
+Running the equivalent of processCcd on a full (189 CCDs) DC2 i-band visit, both with and without the B/F correction enabled yields the following:
+
+![](https://user-images.githubusercontent.com/1994473/115149543-7e635e00-a019-11eb-8704-dbb1e5cc6f62.png)
+
+This shows the hexbin distributions of the PSF size (`T = (base_SdssShape_xx + base_SdssShape_yy)*(0.2 arcsec)**2`) for point-like sources with (smaller hexbins, cyan points) and without (larger hexbins, red points) brighter-fatter correction applied.  The red and cyan points are the median values of `T` in bins centered on each point in `psf_mag`.
+
+One notable feature of the processing is that the `isr` task requires ~2.6 GB of memory with the BF correction applied and only ~1.5 GB when it is disabled.
+
 ## 2021-04-07 Set up to use Parsl's `WorkQueueExecutor`
 This post uses `lsst_distrib w_2021_14`.
 
