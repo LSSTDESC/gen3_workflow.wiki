@@ -5,7 +5,7 @@ I've created brighter-fatter kernels from the DC2 calibration flats using the ph
 
 To add the brighter-fatter kernels to a Gen3 DC2 repo at NERSC, they need to be imported first:
 ```
-$ butler import <full path to gen3 repo> /global/cscratch1/sd/descdm/Gen3/dc2-bfk-calibs/dc-bfk-calibs \
+$ butler import <full path to gen3 repo> /global/cscratch1/sd/descdm/Gen3/dc2-bfk-calibs/dc2-bfk-calibs \
    --export-file /global/cscratch1/sd/descdm/Gen3/dc2-bfk-calibs/export_bfk_calibs.yaml
 ```
 and then they need to be certified:
