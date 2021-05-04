@@ -1,8 +1,9 @@
 ## 2021-05-03 Scale testing of Postgres database backend
 This post uses `lsst_distrib w_2021_18`.
 
-We've used server-side connection pooling with [pgbouncer](https://www.pgbouncer.org/) to increase the number of connections that our postgres db can handle.  Using settings of `max_connections=128` for the postgres db and `pool_mode=transaction`, `default_pool_size=128`, `max_client_conn=10000` for the pgbouncer configuration, we expect to be able to support 10000 concurrent pipetask processes without overloading the database.
+We've used server-side connection pooling with [pgbouncer](https://www.pgbouncer.org/) to increase the number of connections that our postgres db can handle.  Using settings of `max_connections=128` for the postgres db and `pool_mode=transaction`, `default_pool_size=128`, `max_client_conn=10000` for the pgbouncer configuration, we ~expect~ hoped to be able to support 10000 concurrent pipetask processes without overloading the database.
 
+### 20 node test on Cori-KNL
 Here are some results of an initial small scale test with peak usage of ~2000 concurrent connections.  This entailed running the Single Frame Processing tasks (`isr`, `characterizeImage`, `calibrate`, etc.) on ~3000 sensor-visits in the tract 4849-y1 data set using 20 Cori-KNL nodes. The number of tasks that can run per node is limited by the memory required by each task and the 96 GB capacity of the Cori-KNL nodes.
 
 ![](https://user-images.githubusercontent.com/1994473/116947387-74547880-ac31-11eb-99e3-d99c0d280742.png)
@@ -13,6 +14,18 @@ This is the time-history of concurrent tasks for all 20 nodes showing how the `W
 
 And these are the distributions of wall-time duration for the different tasks.
 
+### 100 node test on Cori-KNL
+Here are the results of a 100 node test with ~13000 sensor-visits.  For `characterizeImage` tasks with ~1GB memory requirements, we'd expect  `(~90 GB/node)*(100 nodes)/(1 GB/task) ~ 9000` concurrent tasks.  
+
+![](https://user-images.githubusercontent.com/1994473/117071429-fa30fc00-ace3-11eb-9578-4a5835b74063.png)
+
+Unfortunately, as the number of concurrent tasks exceed `~4000`, we start seeing database connection errors:
+```
+  File "/opt/lsst/software/stack/conda/miniconda3-py38_4.9.2/envs/lsst-scipipe-0.5.0/lib/python3.8/site-packages/psycopg2/__init__.py", line 127, in connect
+    conn = _connect(dsn, connection_factory=connection_factory, **kwasync)
+psycopg2.OperationalError: ERROR:  no more connections allowed (max_client_conn)
+```
+The tasks labeled `characterizeImage_err` are the ones that reported these errors.
 
 ## 2021-04-16 Adding Brighter-Fatter kernels to Gen3 DC2 repos
 This post uses `lsst_distrib w_2021_15`.
