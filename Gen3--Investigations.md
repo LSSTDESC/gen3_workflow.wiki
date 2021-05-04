@@ -1,3 +1,19 @@
+## 2021-05-03 Scale testing of Postgres database backend
+This post uses `lsst_distrib w_2021_18`.
+
+We've used server-side connection pooling with [pgbouncer](https://www.pgbouncer.org/) to increase the number of connections that our postgres db can handle.  Using settings of `max_connections=128` for the postgres db and `pool_mode=transaction`, `default_pool_size=128`, `max_client_conn=10000`, we expect to be able to support 10000 concurrent pipetask processes without overloading the database.
+
+Here are some results of an initial small scale test with peak usage of ~2000 concurrent connections.  This entailed running the Single Frame Processing tasks (`isr`, `characterizeImage`, `calibrate`, etc.) on ~3000 sensor-visits in the tract 4849-y1 data set using 20 Cori-KNL nodes. The number of tasks that can run per node is limited by the memory required by each task and the 96 GB capacity of the Cori-KNL nodes.
+
+![](https://user-images.githubusercontent.com/1994473/116947387-74547880-ac31-11eb-99e3-d99c0d280742.png)
+
+This is the time-history of concurrent tasks for all 20 nodes showing how the `WorkQueueExecutor` scheduled the execution of the various tasks as a function of wall time from the start of the processing.
+
+![](https://user-images.githubusercontent.com/1994473/116947391-774f6900-ac31-11eb-8ee5-89d741f024db.png)
+
+And these are the distributions of wall-time duration for the different tasks.
+
+
 ## 2021-04-16 Adding Brighter-Fatter kernels to Gen3 DC2 repos
 This post uses `lsst_distrib w_2021_15`.
 
