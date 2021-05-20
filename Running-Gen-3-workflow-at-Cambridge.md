@@ -1,10 +1,8 @@
-# Running Gen 3 workflow on CSD3
-
 This page describes the process of running the Gen 3 DRP workflow on the CSD3 system at Cambridge. It should also be applicable to other similar systems (i.e. HPC systems that use Slurm and Singularity).
 
 ## Container Image
 
-The LSST software stack and Parsl are deployed via a container image. The image used is `lsstdesc/desc-drp-stack:latest`, available on DockerHub. It can be downloaded and converted to sandbox format as follows:
+The LSST software stack and Parsl are deployed via a container image. The image used is `lsstdesc/desc-drp-stack:weekly`, available on DockerHub. It can be downloaded and converted to sandbox format as follows:
 
 ```
 singularity pull desc-drp-stack_weekly.sif docker://lsstdesc/desc-drp-stack:weekly
