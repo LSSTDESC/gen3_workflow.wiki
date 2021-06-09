@@ -7,7 +7,20 @@ For reference, here is the processing flow diagram for the DRP pipeline as of `w
 
 <img src="https://user-images.githubusercontent.com/1994473/121291271-d6da0d80-c89c-11eb-8ab6-43633178618a.png" width="600">
 
-Here are the plots for the visit-level processing tasks, using `w_2021_21`:
+
+### Visit-level processing
+To give a sense of the scale of processing for a DC2 Y1 WFD patch, here's the workflow summary for the relevant tasks:
+```
+[cori04 cvmfs_w_2021_22] workflow_summary.py u/jchiang/sfp_3828/20210525T153432Z              
+task_type                    pending   launched    running  exec_done     failed   dep_fail      total
+isr                                0          0          0       4676          0          0       4676
+characterizeImage                  0          0          0       4676          0          0       4676
+calibrate                          0          0          0       4673          3          0       4676
+skyCorrectionTask                  0          0          0        188          0          0        188
+consolidateVisitSummary            0          0          0        184          4          0        188
+```
+
+and here are the plots for the visit-level processing tasks, using `w_2021_21`:
 
 ![](https://user-images.githubusercontent.com/1994473/121285876-ea34ab00-c893-11eb-8817-740a8c4615a5.png)
 ![](https://user-images.githubusercontent.com/1994473/121285903-f1f44f80-c893-11eb-98e5-16c2a8a2cf17.png)
@@ -15,6 +28,26 @@ Here are the plots for the visit-level processing tasks, using `w_2021_21`:
 ![](https://user-images.githubusercontent.com/1994473/121285948-05071f80-c894-11eb-86b6-cb1357a5f9fe.png)
 
 The modes in the distributions of the memory usage by the `isr`, `characterizeImage`, and `calibrate` tasks suggest some dependence on the properties of the input images, but the overall distributions are sufficiently narrow that we can just take the upper end of the memory usage as a safe value for allocating task resources.   The cpu time and memory for the `skyCorrectionTask` task actually scales with the number of CCDs being considered, with the full focal plane taking about 60 cpu minutes and 40GB of memory.   The numbers are less that that for these tasks since only the CCDs from any given visit that covered the tract are included in this data set.
+
+
+### Coadd/multiband processing
+Here's the workflow summary for the coadd/multiband (and DIA) tasks:
+```
+[cori04 cvmfs_w_2021_22] workflow_summary.py u/jchiang/coadd_multiband_3828/20210531T215629Z 
+task_type                    pending   launched    running  exec_done     failed   dep_fail      total
+makeWarp                           0          0          0       4527          1          0       4528
+selectGoodSeeingVisits             0          0          0        294          0          0        294
+assembleCoadd                      0          0          0        294          0          0        294
+templateGen                        0          0          0        294          0          0        294
+detection                          0          0          0        294          0          0        294
+imageDifference                    0        167          0       4501          8          0       4676
+mergeDetections                    0          0          0         49          0          0         49
+deblend                            0          0          0         49          0          0         49
+measure                            0          0          0        294          0          0        294
+mergeMeasurements                  0          0          0         49          0          0         49
+forcedPhotCoadd                    0          0          0        294          0          0        294
+forcedPhotDiffim                 859        128         47       3604          0          8       4676
+```
 
 With the exception of the `deblend` task, the coaddition and multiband tasks have significant dependence on the number of visits. This dependence will be modeled in estimating the Y1 computing resource needs.  The coadd and multiband tasks were run using `w_2021_22`:
 
