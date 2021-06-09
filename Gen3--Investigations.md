@@ -1,3 +1,30 @@
+## 2021-06-08 Profiling of Gen3 tasks on Cori-Haswell
+This post uses `lsst_distrib w_2021_21` and `w_2021_22`.
+
+In order to estimate the computing needs for processing Y1 Rubin data, I've run the DRP pipeline on the DC2 Y1 tract 3828 data and gathered the maximum memory usage and cpu time for each task instance using the DC2 skymap, where each patch has the same pixel scale as the LSSTCam CCDs and approximately the same number of pixels, i.e., `4000 x 4000`.  Since using patches this large will result in excessively long task run times on Cori-KNL for some of the multiband tasks, I've run on Cori-Haswell instead.
+
+For reference, here is the processing flow diagram for the DRP pipeline as of `w_2021_16`:
+
+<img src="https://user-images.githubusercontent.com/1994473/121291271-d6da0d80-c89c-11eb-8ab6-43633178618a.png" width="600">
+
+
+Here are the plots for the visit-level processing tasks, using `w_2021_21`:
+
+![](https://user-images.githubusercontent.com/1994473/121285876-ea34ab00-c893-11eb-8817-740a8c4615a5.png)
+![](https://user-images.githubusercontent.com/1994473/121285903-f1f44f80-c893-11eb-98e5-16c2a8a2cf17.png)
+![](https://user-images.githubusercontent.com/1994473/121285915-f7519a00-c893-11eb-807d-14d5dfc67832.png)
+![](https://user-images.githubusercontent.com/1994473/121285948-05071f80-c894-11eb-86b6-cb1357a5f9fe.png)
+
+The modes in the distributions of the memory usage by the `isr`, `characterizeImage`, and `calibrate` tasks suggest some dependence on the properties of the input images, but the overall distributions are sufficiently narrow that we can just take the upper end of the memory usage as a safe value for allocating task resources.   The cpu time and memory for the `skyCorrectionTask` task actually scales with the number of CCDs being considered, with the full focal plane taking about 60 cpu minutes and 40GB of memory.   The numbers are less that that for these tasks since only the CCDs from any given visit that covered the tract are included in this data set.
+
+The coadd and multiband tasks have significant dependence on the number of visits. This dependence will be modeled in estimating the Y1 computing resource needs.  The coadd and multiband tasks were run using `w_2021_22`:
+
+![](https://user-images.githubusercontent.com/1994473/121285981-105a4b00-c894-11eb-9a91-f3f8bd914f51.png)
+![](https://user-images.githubusercontent.com/1994473/121286100-35e75480-c894-11eb-975e-9a9a8eef495d.png)
+![](https://user-images.githubusercontent.com/1994473/121285999-15b79580-c894-11eb-8e64-255d56928d3b.png)
+![](https://user-images.githubusercontent.com/1994473/121286016-1b14e000-c894-11eb-81a5-7c72f0262933.png)
+![](https://user-images.githubusercontent.com/1994473/121286084-3122a080-c894-11eb-8fcb-40f9849fa174.png)
+
 ## 2021-05-03 Scale testing of Postgres database backend
 This post uses `lsst_distrib w_2021_18`.
 
