@@ -3,9 +3,9 @@ This post uses `lsst_distrib w_2021_21` and `w_2021_22`.
 
 In order to estimate the computing needs for processing Y1 Rubin data, I've run the DRP pipeline on the DC2 Y1 tract 3828 data and gathered the maximum memory usage and cpu time for each task instance using the DC2 skymap, where each patch has the same pixel scale as the LSSTCam CCDs and approximately the same number of pixels, i.e., `4000 x 4000`.  Since using patches this large will result in excessively long task run times on Cori-KNL for some of the multiband tasks, I've run on Cori-Haswell instead.
 
-For reference, here is the processing flow diagram for the DRP pipeline as of `w_2021_16`:
+For reference, here is the processing flow diagram for the DRP pipeline as of `w_2021_23`:
 
-<img src="https://user-images.githubusercontent.com/1994473/121291271-d6da0d80-c89c-11eb-8ab6-43633178618a.png" width="600">
+<img src="https://user-images.githubusercontent.com/1994473/121442866-515c6900-c941-11eb-939b-d834d40ca448.png" width="800">
 
 
 ### Visit-level processing
