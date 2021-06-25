@@ -49,16 +49,19 @@ forcedPhotCoadd                    0          0          0        294          0
 forcedPhotDiffim                 859        128         47       3604          0          8       4676
 ```
 
-With the exception of the `deblend` task, the coaddition and multiband tasks have significant dependence on the number of visits. This dependence will be modeled in estimating the Y1 computing resource needs.  The coadd and multiband tasks were run using `w_2021_22`:
+With the exception of the `makeWarp` and `deblend` tasks, the coaddition and multiband tasks have significant dependence on the number of visits. This dependence will be modeled in estimating the Y1 computing resource needs.  The coadd and multiband tasks were run using `w_2021_22`:
 
+![](https://user-images.githubusercontent.com/1994473/121285965-0b959700-c894-11eb-95d6-e439465d12b2.png)
 ![](https://user-images.githubusercontent.com/1994473/121285981-105a4b00-c894-11eb-9a91-f3f8bd914f51.png)
 ![](https://user-images.githubusercontent.com/1994473/121286100-35e75480-c894-11eb-975e-9a9a8eef495d.png)
 ![](https://user-images.githubusercontent.com/1994473/121285999-15b79580-c894-11eb-8e64-255d56928d3b.png)
-![](https://user-images.githubusercontent.com/1994473/121292546-fd00ad00-c89e-11eb-8033-00a39e129e62.png)
 ![](https://user-images.githubusercontent.com/1994473/121286016-1b14e000-c894-11eb-81a5-7c72f0262933.png)
 ![](https://user-images.githubusercontent.com/1994473/121286084-3122a080-c894-11eb-8fcb-40f9849fa174.png)
+![](https://user-images.githubusercontent.com/1994473/121292546-fd00ad00-c89e-11eb-8033-00a39e129e62.png)
 
-Note that the `deblend` task is the most resource intensive processing step.  Furthermore, it operates on all six bands simultaneously, so it's a real choke point for the processing, with all of the upstream processing outputs and downstream processing inputs at the patch level flowing into and out of a single long-running, high memory footprint task.
+Note that the `deblend` task is the most resource intensive processing step.  Furthermore, it operates on all six bands simultaneously, so it's a real choke point for the processing, with all of the upstream processing outputs and downstream processing inputs at the patch level flowing into and out of a single long-running, high memory footprint task.  The cpu times and memory usage for the `deblend` task show somewhat stronger correlations when plotted versus the number of merged detections in each patch:
+
+![](https://user-images.githubusercontent.com/1994473/123453125-00c94a80-d594-11eb-98c3-9f61c6f70049.png) 
 
 ## 2021-05-03 Scale testing of Postgres database backend
 This post uses `lsst_distrib w_2021_18`.
