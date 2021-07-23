@@ -164,3 +164,22 @@ graph.run(block=True)
 ```
 
 The name of the pickle file containing the workflow graph to resume is currently hardcoded into this script and must be edited whenever a different workflow needs to be resumed.
+
+***
+
+# Gen3 Computing Resource Usage at CSD3
+(posted by Jim, 2021-07-23)
+
+Similar to [my posting on using Cori-Haswell at NERSC](https://github.com/LSSTDESC/gen3_workflow/wiki/Gen3--Investigations#2021-06-08-profiling-of-gen3-tasks-on-cori-haswell) for DC2 tract 3828 Y1 processing, I've made plots showing the cpu time and memory usage for James' Gen3 runs at CSD3 on the same data.  Note that James' run used the older, single band deblender, whereas the runs at NERSC used the Scarlet deblender.
+
+### Visit-level processing
+![](https://user-images.githubusercontent.com/1994473/126848707-6b2de48c-d4b1-48d0-b132-06c1f6affa03.png)
+![](https://user-images.githubusercontent.com/1994473/126848733-81c9bba7-a08d-41fd-ba87-4e659556b609.png)
+![](https://user-images.githubusercontent.com/1994473/126848741-e82f4805-a478-4b09-a578-ae90d7e01b0a.png)
+
+### Coadd/Multiband Processing
+![](https://user-images.githubusercontent.com/1994473/126848797-58289a44-d486-4d66-9679-ade998f4826f.png)
+![](https://user-images.githubusercontent.com/1994473/126848806-056407f0-b4a4-4875-9982-d6fde2923f40.png)
+![](https://user-images.githubusercontent.com/1994473/126848818-6a6993c4-8cf6-49b7-b1d7-493875d4ae2a.png)
+![](https://user-images.githubusercontent.com/1994473/126848823-fddb6955-8497-4305-af2f-78d2b3aa48da.png)
+![](https://user-images.githubusercontent.com/1994473/126848840-15e5781e-c09f-4d9e-b8d0-3b824fc30ea3.png)
