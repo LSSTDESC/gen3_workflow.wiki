@@ -170,7 +170,7 @@ The name of the pickle file containing the workflow graph to resume is currently
 # Gen3 Computing Resource Usage at CSD3
 (posted by Jim, 2021-07-23)
 
-Similar to [my posting on using Cori-Haswell at NERSC](https://github.com/LSSTDESC/gen3_workflow/wiki/Gen3--Investigations#2021-06-08-profiling-of-gen3-tasks-on-cori-haswell) for DC2 tract 3828 Y1 processing, I've made plots showing the cpu time and memory usage for James' Gen3 runs at CSD3 on the same data.  Note that James' run used the older, single band deblender, whereas the runs at NERSC used the Scarlet deblender.
+Similar to [my posting on using Cori-Haswell at NERSC](https://github.com/LSSTDESC/gen3_workflow/wiki/Gen3--Investigations#2021-06-08-profiling-of-gen3-tasks-on-cori-haswell) for DC2 tract 3828 Y1 processing, I've made plots showing the cpu time and memory usage for James' Gen3 runs at CSD3 on the same data.  Note that James' run used the older, single band deblender, whereas the runs at NERSC used the Scarlet deblender.  Based on the `isr` task plots, it appears that James' run used a version of the DRP pipeline that also did not include the Brighter-Fatter correction.
 
 ### Visit-level processing
 ![](https://user-images.githubusercontent.com/1994473/126848707-6b2de48c-d4b1-48d0-b132-06c1f6affa03.png)
