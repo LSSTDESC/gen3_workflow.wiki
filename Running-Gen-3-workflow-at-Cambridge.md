@@ -183,3 +183,9 @@ Similar to [my posting on using Cori-Haswell at NERSC](https://github.com/LSSTDE
 ![](https://user-images.githubusercontent.com/1994473/126848818-6a6993c4-8cf6-49b7-b1d7-493875d4ae2a.png)
 ![](https://user-images.githubusercontent.com/1994473/126848823-fddb6955-8497-4305-af2f-78d2b3aa48da.png)
 ![](https://user-images.githubusercontent.com/1994473/126848840-15e5781e-c09f-4d9e-b8d0-3b824fc30ea3.png)
+
+Here's a plot of the numbers of concurrent processes as a function of time for each of the task types.  These data were obtained from the parsl `monitoring.db` file for [for the small test data set](https://github.com/LSSTDESC/gen3_workflow/wiki/Development-Datasets#2020-02-05--small-dataset-for-initial-development-work) that just had data for 5 visits per band and CCDs just covering a single patch.
+
+![](https://user-images.githubusercontent.com/1994473/127205645-7c6a3125-d4d2-4767-a301-d65da59c1cca.png)
+
+These results are similar to [those from a much earlier run](https://docs.google.com/presentation/d/1QRVJ4EteXzVM5lWLQ-Tqs38rjWeI09Qf-Oi4grqBmPk/edit#slide=id.ga71e2e7da8_0_17) I did on these same data using Parsl but before the advent of the plugin for `ctrl_bps`.
