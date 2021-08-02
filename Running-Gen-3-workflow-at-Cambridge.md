@@ -189,3 +189,8 @@ Here's a plot of the numbers of concurrent processes as a function of time for e
 ![](https://user-images.githubusercontent.com/1994473/127205645-7c6a3125-d4d2-4767-a301-d65da59c1cca.png)
 
 These results are similar to [those from a much earlier run](https://docs.google.com/presentation/d/1QRVJ4EteXzVM5lWLQ-Tqs38rjWeI09Qf-Oi4grqBmPk/edit#slide=id.ga71e2e7da8_0_17) I did on these same data using Parsl but before the advent of the plugin for `ctrl_bps`.
+
+Here are plots of concurrent processes for the full DC2 Y1 tract 3828 processing.  These data were processed in two runs:
+
+![](https://user-images.githubusercontent.com/1994473/127894542-d865be17-5873-4f01-a85d-9f41abc614b0.png)
+![](https://user-images.githubusercontent.com/1994473/127894581-ffbe6003-0e9c-419a-b781-5447077ce78d.png)
