@@ -5,7 +5,7 @@ Using the [baseline_v2.0_10yrs.db cadence](http://astro-lsst-01.astro.washington
 
 ![](https://user-images.githubusercontent.com/1994473/130384401-36f1471a-401b-4518-b3fd-7c257a8a02a2.png)
 
-We'll identify the `proposalId==1` pointings as the WFD survey.  I've simulated an observing sequence over the first year of observations and computed the overlaps of sensor-visits with tracts and patches for the skymap we used for DC2.  This information will give us the number of instances of each pipetask in the coadd/multiband part of the DRP pipeline, and that info will enable estimates of the computing resources--cpu time, memory per job, and disk space used--that are needed to support processing of 1 year of WFD data.  As we've seen below, for certain pipetasks, e.g., `assembleCoadd`, `measure`, `forcedPhotCoadd`, the required cpu time and memory per task instance depends on the number of visits in a given coadded patch.  For this Y1 WFD survey simulation, here's the distribution of #visits/patch for each of the six LSST bands:
+We'll identify `proposalId==1` as the WFD survey.  I've simulated an observing sequence over the first year of WFD observations and computed the overlaps of sensor-visits with tracts and patches for the skymap we used for DC2.  This information will give us the number of instances of each pipetask in the coadd/multiband part of the DRP pipeline, and that info will enable estimates of the computing resources--cpu time, memory per job, and disk space used--that are needed to support processing of Y1 WFD data.  As we've seen below, for certain pipetasks, e.g., `assembleCoadd`, `measure`, `forcedPhotCoadd`, the required cpu time and memory per task instance depends on the number of visits in a given coadded patch.  For this Y1 WFD survey simulation, here's the distribution of #visits/patch for each of the six LSST bands:
 
 ![](https://user-images.githubusercontent.com/1994473/130387664-1631e8d1-6e27-43f6-90b4-4b51738c6216.png)
 
@@ -22,15 +22,17 @@ Combining the overlap information with the measurements of the cpu time and memo
 7    forcedPhotCoadd        2695862  7.562931e+06  1.771112  1.564574   423.922747
 8            deblend         449310  7.927732e+05  6.984100  6.984100    54.203169
 ```
-Keeping all of the outputs, the disk space used by the DRP data products is ~21 PB.   The input raw images for Y1 WFD are ~600 TB, so the coadd/multiband part of the DRP processing results in a factor ~35 data volume times the raw data volume.
+Keeping all of the outputs, the disk space used by the DRP data products is ~21 PB.   The input raw images for Y1 WFD are ~600 TB, so the coadd/multiband part of the DRP processing results in a factor ~35 increase over the raw data volume.
 
-Assuming we can pack NERSC nodes as efficiently as possible, i.e., subject to memory constraints and requiring 1 core per process, we can estimate the node days to do the processing for Y1 WFD:
+Assuming we can pack NERSC nodes as efficiently as possible, i.e., subject to memory constraints and requiring 1 core per process, we can estimate the node days needed to do the processing for Y1 WFD for the different platforms:
 ```
 platform        cpu_factor    cores_per_node    memory_per_node   node_days
 Cori-KNL           8                68                 96GB          198k
 Cori-Haswell       1                32                128GB           28k
 Perlmutter         1*              128                512GB            7k
-```         
+```
+Here the `cpu_factor` is an estimate of the relative execution time to run on a particular platform wrt the performance we measured on Cori-Haswell.  We haven't yet profiled the DRP code on Perlmutter, so we take a value of 1.
+
 ## 2021-06-08 Profiling of Gen3 tasks on Cori-Haswell
 This post uses `lsst_distrib w_2021_21` and `w_2021_22`.
 
