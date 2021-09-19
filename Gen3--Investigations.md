@@ -1,3 +1,16 @@
+## 2021-09-19 Using BF kernels from the curated calibrations
+This post uses `lsst_distrib w_2021_38`
+
+This is a check that the BF kernels from the curated calibrations in [`obs_lsst_data`](https://github.com/lsst/obs_lsst_data/tree/master/imsim/bfk), which are now installed in a repo via
+```
+butler write-curated-calibrations <repo> <instrument>
+```
+perform at least as well as [the ones we generated ourselves](#2021-04-16-adding-brighter-fatter-kernels-to-gen3-dc2-repos) from the raw flat pair calibration data.  Here's the updated plot using the curated BF kernels:
+
+![](https://user-images.githubusercontent.com/1994473/133938293-ed61eb75-5b82-4d4b-8875-c865f34093b8.png)
+
+This essentially just confirms work done in [DM-30747](https://jira.lsstcorp.org/browse/DM-30747).
+
 ## 2021-08-22 Computing Resource Usage Estimates for Y1 WFD processing
 This post uses `lsst_distrib w_2021_33`
 
