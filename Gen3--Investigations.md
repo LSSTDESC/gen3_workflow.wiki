@@ -1,3 +1,33 @@
+## 2021-09-27 Running DRP-DIA on DC2 Y1-Y5 data
+This post uses `lsst_distrib w_2021_38`
+
+As of `w_2021_38`, the [DIA part of the DRP pipeline](https://github.com/lsst/pipe_tasks/blob/w.2021.38/pipelines/DRP.yaml#L190) appears to be largely complete.  Just including the DIA-relevant tasks of the whole DRP pipeline, the high level task-only DAG is
+
+<img src="https://user-images.githubusercontent.com/1994473/134972186-6a759bdf-b9da-4876-9b6d-39a4df1b69af.png" width="500">
+
+I've run this pipeline on the DC2 Run2.2i five-year depth data for tract 4638, patch 24 (this is one of the 6 tracts included in the DC2-DIA SNe analysis); and as for the tract 3828 WFD Y1 data, I've gathered cpu time and memory requirements for that pipeline running on Cori-Haswell.  Here are some plots of the distributions of required resources for some selected tasks:
+
+![](https://user-images.githubusercontent.com/1994473/134972281-93afee0d-363e-47e5-9ffc-33654c04d863.png)
+
+![](https://user-images.githubusercontent.com/1994473/134972282-ac7c8a85-7cdd-42ab-883b-c52e1e9de9ba.png)
+
+![](https://user-images.githubusercontent.com/1994473/134972297-1f905680-a33d-4187-9758-d8b143326940.png)
+
+![](https://user-images.githubusercontent.com/1994473/134972313-86359ca6-28ff-4c61-903c-5554b3357d5b.png)
+
+In each panel, the dotted vertical lines indicate the 95-th percentile value of the sample. That value is printed in the upper left corner and is used in the resource requirements for that task.  Using those resource usage numbers, we can estimate the total computing time to process the 6 tracts considered in the DC2-DIA analysis for various platforms:
+
+```
+platform        cpu_factor    cores_per_node    memory_per_node   raw_node_hours
+Cori-KNL           8                68                 96GB            19k
+Cori-Haswell       1                32                128GB             3k
+Perlmutter         1*              128                512GB            750
+```
+The Perlmutter entry assumes a cpu_factor = 1, i.e., the Gen3 pipetasks will use the same cpu time as on Cori-Haswell nodes.  If we instead convert the Cori-Haswell raw execution time (3k hours) to NERSC hours and then to Perlmutter Node hours using the recommended conversion factor (dividing by 400), we get 
+```
+(3000 raw Haswell)*(140 NERSC/raw Haswell)/(400 NERSC/Perlmutter Node) = ~1000 Perlmutter Node hours
+```
+
 ## 2021-09-19 Using BF kernels from the curated calibrations
 This post uses `lsst_distrib w_2021_38`
 
