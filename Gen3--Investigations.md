@@ -1,3 +1,18 @@
+## 2021-12-17 Testing DRP pipetask throughput as a function of node occupancy on Perlmutter, Cori, and SDF
+This post used `lsst_distrib w_2021_42` for Perlmutter and SDF, and `lsst_distrib w_2021_48` for Cori-KNL and Cori-Haswell.
+
+The goal of these tests are to see what the throughput for processing DRP pipetask jobs is as a function of the number of   concurrent processes.  Ideally, if the occupancy is less than one process per core, the throughput should scale with the number of processes.  However, we expect that resource contention can affect that scaling, even for # processes < # cores.
+
+To test this on the NERSC machines, the isr task was run on DC2 raw files, using the command lines produced by the Gen3 middleware QuantumGraph, but using the python `multiprocessing` and `subprocess` modules directly to execute the jobs so that the number of concurrent jobs could be controlled precisely and to avoid known overheads and scheduling inefficiencies from using Parsl to control the workflow.
+
+For comparison, the isr task was run on BOT data on the SDF cluster at SLAC.  These machines are configured very similarly to the phase 2 Perlmutter CPUs, except that they have Rome processors instead of Milan. Phase 1 Perlmutter CPUs only have 64 cores and 256 GB memory, while the SDF CPUs have 128 cores and 512 GB, so this allowed the study to extend the occupancy per node by a factor of 2.  One difference is that there are no calibration products for the BOT data, so the isr task is much simpler than for the DC2 data, lacking, in particular, B/F correction, which increases both the memory usage and execution time.  Despite the fact that the BOT isr tasks ran ~3 faster and used a factor ~2 less memory per job, the scaling as a function of node occupancy is basically the same as for Perlmutter phase 1 up to 64 processes per node.
+
+Here are the results:
+
+![](https://user-images.githubusercontent.com/1994473/146570114-eb6c3777-d6e5-4968-811e-d0b3c586fb16.png)
+
+The plot on the left shows the median elapsed (wall) time for the isr jobs to run as a function of # concurrent processes per node for each of the 4 platforms considered.  The elapsed times were measured using the bash time command.  Ideally, these curves should be flat as a function of # concurrent processes.  The plot on the right shows the same data except with throughput (= # concurrent processes/median elapsed time) plotted versus # concurrent processes. The dotted curves show the ideal linear scaling of throughput with # concurrent processes.  The measured curves deviate significantly from the ideal scaling for >64 processes, and seem to plateau to a constant throughput for the SDF case.  The worst case, as inferred from the measured SDF curve, is a factor ~3 reduction in throughput relative to the linear scaling.
+
 ## 2021-09-27 Running DRP-DIA on DC2 Y1-Y5 data
 This post uses `lsst_distrib w_2021_38`
 
